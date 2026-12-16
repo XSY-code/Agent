@@ -1,0 +1,50 @@
+下面按学习顺序整理了 LangChain（Python）需要掌握的知识点，内容对照的是现在的官方文档目录。
+
+**一、入门基础**
+
+- 安装和环境：Python 3.11 以上，`langchain` 主包加上各家模型的集成包，例如 `langchain-openai`，以及 API key 的配置。
+- 生态分工：LangChain 用 `create_agent` 快速搭智能体；LangGraph 是更底层的流程编排；LangSmith 负责追踪、调试和评估。
+- 智能体的组成：模型、工具、提示词，再加上中间件。智能体的本质是模型反复调用工具，直到任务完成。
+
+**二、核心组件**
+
+- 模型（Models）：用 `init_chat_model` 统一调用不同厂商的模型，以及 `temperature` 等参数的作用。
+- 消息（Messages）：系统消息、用户消息、AI 消息、工具消息各自的角色，以及 `content_blocks`。
+- 工具（Tools）：用 `@tool` 定义工具，参数类型和文档字符串会告诉模型这个工具怎么用。工具还能读取运行时上下文。
+- 智能体（Agents）：`create_agent` 的各个参数，包括 `model`、`tools`、`system_prompt`、`middleware`、`response_format` 和 `checkpointer`。
+
+**三、常用能力**
+
+- 短期记忆：用 checkpointer 保存同一段对话，靠 `thread_id` 区分不同会话。
+- 长期记忆：跨会话保存用户信息，底层是 LangGraph 的 store。
+- 结构化输出：用 Pydantic 定义返回格式，通过 `response_format` 让结果能直接给程序使用。
+- 流式输出：`stream` 的几种模式，`updates` 看每一步的进度，`messages` 逐字输出模型内容，`custom` 输出自定义信息。
+- 中间件（Middleware）：在模型调用前后插入逻辑，常见用途有重试、摘要压缩上下文、限制调用次数等。要会用内置的中间件，也要会写自定义的。
+
+**四、检索与知识库（RAG，检索增强生成）**
+
+- 完整流程：加载文档、切分成小块、转成向量（embedding）、存进向量库、按问题检索。
+- 两种用法：一种是把检索做成工具，由智能体自己决定什么时候去查；另一种是固定先检索、再回答。
+- 提升检索质量：调整切分方式，以及优化检索策略。
+- 相关教程：[语义搜索知识库](https://docs.langchain.com/oss/python/langchain/knowledge-base)、[文档切分](https://docs.langchain.com/oss/python/langchain/chunking)、[SQL 智能体](https://docs.langchain.com/oss/python/langchain/sql-agent)。
+
+**五、进阶控制**
+
+- 上下文工程：决定每次调用时给模型看哪些信息。
+- 人工介入：在执行写文件、操作数据库这类有风险的工具之前暂停，等人批准、修改或拒绝。
+- 安全护栏（Guardrails）：限制输入和输出的内容。
+- MCP（模型上下文协议）：把外部 MCP 服务提供的工具接进智能体。
+- 多智能体：子智能体、交接（handoffs）、路由（router）、按需加载的技能（skills）。
+
+**六、LangGraph**
+
+- 图的基本概念：状态（state）、节点（node）、边（edge）。
+- 控制流程：顺序执行、分支、循环，以及 `Send` 和 `Command`。
+- 持久化和容错：checkpointer、store、失败重试。
+- 中断和回溯：interrupts，以及回到之前某一步重新执行（time travel）。
+
+**七、工程化**
+
+- 调试和观测：用 LangSmith 查看每次调用和工具执行的过程。
+- 测试和评估：单元测试、集成测试、智能体评估。
+- 部署和界面：部署上线、LangSmith Studio、搭建聊天界面。

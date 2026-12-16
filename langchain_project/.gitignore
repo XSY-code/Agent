@@ -1,0 +1,22 @@
+# Local / secrets
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.sqlite
+*.db
+.langsmith/
+.DS_Store
+Thumbs.db
+*.log
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/

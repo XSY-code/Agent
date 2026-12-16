@@ -1,0 +1,10 @@
+LangChain 简介
+
+LangChain 是一个用于构建大模型应用的框架。
+核心概念包括：模型（Models）、消息（Messages）、工具（Tools）、智能体（Agents）。
+
+智能体（Agent）会根据用户问题决定是否调用工具，拿到工具结果后再继续推理，直到给出最终答案。
+常用入口是 create_agent。
+
+LangGraph 是更底层的编排框架，用状态图（StateGraph）描述节点与边，适合复杂流程控制。
+LangSmith 用于追踪、调试与评估智能体运行过程。
