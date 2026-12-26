@@ -1,0 +1,13 @@
+{
+  "cases": [
+    { "request": "帮我写一份本周周报", "expected": "weekly-report" },
+    { "request": "总结一下我这周干了啥", "expected": "weekly-report" },
+    { "request": "根据这些记录生成 weekly report", "expected": "weekly-report" },
+    { "request": "统计一下 sales.csv 每个地区的销售额", "expected": "csv-summary" },
+    { "request": "分析这个 CSV 文件", "expected": "csv-summary" },
+    { "request": "帮我整理一下今天的会议纪要", "expected": "meeting-notes" },
+    { "request": "把刚才开会的内容总结一下，列出待办", "expected": "meeting-notes" },
+    { "request": "今天天气怎么样", "expected": null },
+    { "request": "推荐一部电影", "expected": null }
+  ]
+}
