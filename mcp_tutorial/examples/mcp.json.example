@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "xinghe-notes": {
+      "command": "python",
+      "args": ["D:/code/Agent/mcp_tutorial/examples/xinghe_server.py"]
+    }
+  }
+}

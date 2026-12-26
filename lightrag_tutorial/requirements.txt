@@ -1,0 +1,6 @@
+# LightRAG 教学课时依赖。本机已安装时可跳过。
+lightrag-hku==1.5.8
+openai>=2.0.0,<4
+python-dotenv>=1.2.0
+numpy>=1.26
+sentence-transformers>=3.0.0

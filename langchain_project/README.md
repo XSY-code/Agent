@@ -140,6 +140,8 @@
 | HITL：approve/edit/reject/respond；interrupt_on；checkpointer | 05_advanced/02_human_in_the_loop.py |
 | 输入/输出护栏 | 05_advanced/03_guardrails.py |
 | MCP 接入（可选，缺包不崩） | 05_advanced/04_mcp_optional.py |
+
+协议本身和离线实验见仓库里的 `mcp_tutorial/`。
 | 多智能体：路由/交接/子智能体/技能 | 05_advanced/05_multi_agent.py |
 
 小练习：在 HITL 课把 approve 改成 reject，观察后续回复。

@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)"
+    ],
+    "allow": [
+      "Bash(python agent_skill_tutorial/scripts/check_skills.py)",
+      "Bash(python agent_skill_tutorial/scripts/progressive_disclosure_demo.py)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo Claude Code edited a file"
+          }
+        ]
+      }
+    ]
+  }
+}
