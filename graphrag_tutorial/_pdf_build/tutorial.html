@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>GraphRAG 学习教程</title>
+  <style>
+@page {
+  size: A4;
+  margin: 16mm 15mm 18mm 15mm;
+  @bottom-center {
+    content: counter(page);
+    font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+    font-size: 9pt;
+    color: #6b7280;
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: #1f2933;
+  font-family: "Microsoft YaHei", "微软雅黑", "Noto Sans SC", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.7;
+}
+.cover {
+  page-break-after: always;
+  min-height: 250mm;
+  padding: 28mm 8mm 12mm;
+  position: relative;
+}
+.cover-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: #1f4e79;
+}
+.eyebrow {
+  letter-spacing: 0.28em;
+  color: #1f4e79;
+  font-size: 11pt;
+  margin: 0 0 18mm;
+}
+.cover h1 {
+  font-size: 28pt;
+  line-height: 1.25;
+  margin: 0 0 8px;
+  color: #12263a;
+}
+.cover .subtitle {
+  font-size: 13pt;
+  color: #3d4c5c;
+  margin: 0 0 16mm;
+}
+.meta {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8mm;
+}
+.meta th, .meta td {
+  text-align: left;
+  padding: 7px 0;
+  border-bottom: 1px solid #d9e2ec;
+  vertical-align: top;
+}
+.meta th {
+  width: 28%;
+  color: #52606d;
+  font-weight: 600;
+}
+.cover-note {
+  margin-top: 16mm;
+  color: #52606d;
+  font-size: 10pt;
+}
+.toc { page-break-after: always; }
+.toc h1 { margin-top: 0; }
+.toc-row {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #edf2f7;
+  color: inherit;
+  text-decoration: none;
+}
+.toc-kicker {
+  width: 88px;
+  flex: none;
+  color: #1f4e79;
+  font-weight: 700;
+}
+.chapter { page-break-before: always; }
+.kicker {
+  color: #1f4e79;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 4px;
+}
+h1 { font-size: 18pt; line-height: 1.35; margin: 0 0 12px; color: #12263a; }
+h2 { font-size: 13.5pt; margin: 18px 0 8px; color: #1f4e79; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 14px 0 6px; color: #243b53; page-break-after: avoid; }
+p, ul, ol, blockquote, table, pre { margin: 0 0 10px; }
+ul, ol { padding-left: 1.4em; }
+li { margin: 3px 0; }
+blockquote {
+  border-left: 3px solid #1f4e79;
+  padding: 4px 12px;
+  color: #334e68;
+  background: #f5f8fb;
+}
+a { color: #1f4e79; }
+code {
+  font-family: Consolas, "Cascadia Mono", "Microsoft YaHei", monospace;
+  font-size: 9.2pt;
+  background: #f0f4f8;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+pre {
+  background: #f7f9fb;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  padding: 10px 12px;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: auto;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 8.8pt;
+  line-height: 1.55;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.4pt;
+  page-break-inside: auto;
+}
+th, td {
+  border: 1px solid #d9e2ec;
+  padding: 6px 8px;
+  vertical-align: top;
+  text-align: left;
+}
+th { background: #e8eef4; color: #12263a; }
+tr { page-break-inside: avoid; }
+hr { border: 0; border-top: 1px solid #d9e2ec; margin: 16px 0; }
+.note {
+  background: #f5f8fb;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #334e68;
+}
+</style>
+</head>
+<body>
+  <section class="cover">
+    <div class="cover-bar"></div>
+    <p class="eyebrow">A G E N T 学 习 资 料</p>
+    <h1>GraphRAG 学习教程</h1>
+    <p class="subtitle">用最小实验看懂建图、索引产物和 Local / Global Search</p>
+    <table class="meta">
+      <tr><th>来源目录</th><td>graphrag_tutorial</td></tr>
+      <tr><th>内容依据</th><td>Microsoft GraphRAG 的索引与检索方法</td></tr>
+      <tr><th>内容构成</th><td>教程索引 + 第 1–4 课 + 样例原文、索引摘要与实验代码</td></tr>
+      <tr><th>整理日期</th><td>2026-12-27</td></tr>
+    </table>
+    <p class="cover-note">本实验对齐的是 GraphRAG 方法，不是官方完整流水线。索引用人工对齐的种子图，默认离线可跑。附录 B 省略了索引里的向量字段，便于阅读表结构。</p>
+  </section>
+  <section class="toc" id="toc">
+    <h1>目录</h1>
+    <a class="toc-row" href="#readme"><span class="toc-kicker">教程索引</span><span class="toc-title">GraphRAG 最小实验</span></a>
+<a class="toc-row" href="#lesson-01"><span class="toc-kicker">第 1 课</span><span class="toc-title">第 1 课：什么是 GraphRAG</span></a>
+<a class="toc-row" href="#lesson-02"><span class="toc-kicker">第 2 课</span><span class="toc-title">第 2 课：建图与索引产物</span></a>
+<a class="toc-row" href="#lesson-03"><span class="toc-kicker">第 3 课</span><span class="toc-title">第 3 课：检索模式与对比</span></a>
+<a class="toc-row" href="#lesson-04"><span class="toc-kicker">第 4 课</span><span class="toc-title">第 4 课：练习与检查清单</span></a>
+<a class="toc-row" href="#appendix-a"><span class="toc-kicker">附录 A</span><span class="toc-title">样例原文 data/docs</span></a>
+<a class="toc-row" href="#appendix-b"><span class="toc-kicker">附录 B</span><span class="toc-title">索引产物摘要（不含向量）</span></a>
+<a class="toc-row" href="#appendix-c"><span class="toc-kicker">附录 C</span><span class="toc-title">common/seed_data.py</span></a>
+<a class="toc-row" href="#appendix-d"><span class="toc-kicker">附录 D</span><span class="toc-title">common/retrieve.py</span></a>
+<a class="toc-row" href="#appendix-e"><span class="toc-kicker">附录 E</span><span class="toc-title">common/index_store.py</span></a>
+<a class="toc-row" href="#appendix-f"><span class="toc-kicker">附录 F</span><span class="toc-title">common/embeddings.py</span></a>
+<a class="toc-row" href="#appendix-g"><span class="toc-kicker">附录 G</span><span class="toc-title">common/llm.py</span></a>
+<a class="toc-row" href="#appendix-h"><span class="toc-kicker">附录 H</span><span class="toc-title">common/paths.py</span></a>
+<a class="toc-row" href="#appendix-i"><span class="toc-kicker">附录 I</span><span class="toc-title">scripts/01_build_index.py</span></a>
+<a class="toc-row" href="#appendix-j"><span class="toc-kicker">附录 J</span><span class="toc-title">scripts/02_inspect_index.py</span></a>
+<a class="toc-row" href="#appendix-k"><span class="toc-kicker">附录 K</span><span class="toc-title">scripts/03_local_search.py</span></a>
+<a class="toc-row" href="#appendix-l"><span class="toc-kicker">附录 L</span><span class="toc-title">scripts/04_compare_retrieve.py</span></a>
+<a class="toc-row" href="#appendix-m"><span class="toc-kicker">附录 M</span><span class="toc-title">scripts/run_all.py</span></a>
+  </section>
+  
+<section class="chapter" id="readme">
+  <p class="kicker">教程索引</p>
+  <h1>GraphRAG 最小实验</h1>
+  <p>本目录用一套可离线运行的小实验，把 GraphRAG 的关键步骤跑通：先看索引产物，再对比向量检索和 Local / Global Search。</p>
+<p>它和 Microsoft 官方 <code>graphrag</code> 库的关系是：</p>
+<ul>
+<li><strong>对齐的是方法</strong>：TextUnit、实体、关系、社区、社区报告、Local Search、Global Search。</li>
+<li><strong>简化的是工程</strong>：索引用人工对齐的种子图，不调用官方完整流水线，也不做 Leiden 大规模聚类。这样你可以先看懂检索为什么有效，再去跑官方库。</li>
+</ul>
+<p>学之前建议先完成 <code>langchain_project/04_rag/</code>。</p>
+<h2>样例在讲什么</h2>
+<p>语料是虚构公司「星河科技」的 5 篇内部资料，信息分散在不同文档里：</p>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01_组织架构.txt</code></td>
+<td>部门与人员，赵敏是采购部经理</td>
+</tr>
+<tr>
+<td><code>02_系统与供应商.txt</code></td>
+<td>星河差旅系统、云栈科技、途安信息</td>
+</tr>
+<tr>
+<td><code>03_故障记录.txt</code></td>
+<td>酒店查询失败，临时切换到途安信息，属于紧急采购</td>
+</tr>
+<tr>
+<td><code>04_采购政策.txt</code></td>
+<td>紧急采购由赵敏批准</td>
+</tr>
+<tr>
+<td><code>05_差旅报销.txt</code></td>
+<td>一线城市住宿上限 600 元</td>
+</tr>
+</tbody>
+</table>
+<p>多跳问题「酒店查询失败后切换备用供应商该由谁批准」需要把故障、供应商、紧急采购、赵敏连起来。单靠原文 top-k，很容易只拿到故障经过。</p>
+<h2>怎么运行</h2>
+<p>在 <code>graphrag_tutorial/</code> 目录下：</p>
+<pre><code class="language-text">python scripts/01_build_index.py
+python scripts/02_inspect_index.py
+python scripts/03_local_search.py
+python scripts/04_compare_retrieve.py
+</code></pre>
+<p>一次跑完：</p>
+<pre><code class="language-text">python scripts/run_all.py
+</code></pre>
+<p>以上脚本默认离线。<code>04_compare_retrieve.py</code> 若检测到父目录 <code>.env</code> 里的 <code>LLM_MODEL</code> / <code>LLM_API_KEY</code> / <code>LLM_API_BASE</code>，会额外让模型根据两种上下文作答。</p>
+<h2>建议顺序</h2>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>文件</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="#lesson-01">01_什么是graphrag.md</a></td>
+<td>对照经典 RAG，理解 GraphRAG 补的是哪类问题</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#lesson-02">02_建图与索引产物.md</a></td>
+<td>跑实验 1、2，认识索引里的表</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#lesson-03">03_检索模式与对比.md</a></td>
+<td>跑实验 3、4，看多跳和全局题的差别</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#lesson-04">04_练习与检查清单.md</a></td>
+<td>改图、改问题，确认自己真的掌握</td>
+</tr>
+</tbody>
+</table>
+<h2>目录</h2>
+<ul>
+<li><code>data/docs/</code> 样例原文</li>
+<li><code>common/</code> 种子图、索引、检索</li>
+<li><code>scripts/</code> 四个实验</li>
+<li><code>index/graph_index.json</code> 运行实验 1 后生成</li>
+</ul>
+</section>
+
+<section class="chapter" id="lesson-01">
+  <p class="kicker">第 1 课</p>
+  <h1>第 1 课：什么是 GraphRAG</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>说清楚经典 RAG 擅长什么、在哪类问题上会吃力。</li>
+<li>说清楚 GraphRAG 多出来的索引产物是什么。</li>
+<li>知道本实验和官方 GraphRAG 库各自扮演什么角色。</li>
+</ul>
+<h2>1.1 经典 RAG 在做什么</h2>
+<p>你在 <code>langchain_project/04_rag/</code> 里已经走过这条链路：</p>
+<pre><code class="language-text">原文 → 切块 → 向量化 → 按问题取 top-k 块 → 交给模型生成
+</code></pre>
+<p>它适合「问题和某段原文语义相近」的题目。例如「一线城市住宿上限多少」，答案就写在差旅报销那一篇里。</p>
+<h2>1.2 GraphRAG 补的是结构</h2>
+<p>GraphRAG 仍然会保留原文块，但会先多做几步：</p>
+<pre><code class="language-text">原文
+  → TextUnit
+  → 抽出实体和关系，建成知识图谱
+  → 发现社区并写出社区报告
+  → 查询时按问题类型走 Local / Global / 普通向量检索
+</code></pre>
+<p>两类典型问题：</p>
+<ol>
+<li><strong>连点成线</strong>：答案要跨文档、跨实体跳转。本实验里的审批链就是这种。</li>
+<li><strong>全局归纳</strong>：例如「这批资料主要讲什么」。向量 top-k 只能看到少数片段，社区报告则是预先写好的主题摘要。</li>
+</ol>
+<h2>1.3 本实验怎么简化</h2>
+<p>官方 GraphRAG 会用 LLM 抽取实体关系，再用 Leiden 算法做层次社区发现，成本高、链路长。</p>
+<p>本实验把「抽取和聚类」先固定成种子图，让你把精力放在：</p>
+<ul>
+<li>索引里到底有哪些对象</li>
+<li>Local Search 怎样从入口实体扩到邻居</li>
+<li>同一问题下，向量检索和 GraphRAG 拿回来的上下文差在哪里</li>
+</ul>
+<p>种子图不是生产方案。它相当于一份「理想抽取结果」，用来对照方法本身。</p>
+<h2>小结</h2>
+<ul>
+<li>经典 RAG 检索的是相似文本块。</li>
+<li>GraphRAG 检索的是实体、关系、原文和社区报告组成的结构化上下文。</li>
+<li>先把这套最小实验跑通，再去看官方库的抽取与 Leiden，会轻松很多。</li>
+</ul>
+<h2>小练习</h2>
+<p>打开 <code>data/docs/</code>，不看后文代码，先自己回答：</p>
+<p>「星河差旅系统酒店查询失败后，若要切换备用供应商，应该由谁批准？」</p>
+<p>把你跳转过的文档和人物记下来。第 3 课会对照 Local Search 是否走出了同一条链。</p>
+</section>
+
+<section class="chapter" id="lesson-02">
+  <p class="kicker">第 2 课</p>
+  <h1>第 2 课：建图与索引产物</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>能把 Document、TextUnit、Entity、Relationship、Community、Community Report 对上号。</li>
+<li>会运行建索引和检查索引两个脚本。</li>
+<li>能从「酒店查询失败」这个实体看到它的 1 跳邻居。</li>
+</ul>
+<h2>2.1 先读原文</h2>
+<p><code>data/docs/</code> 里有 5 篇短文。阅读时注意：人名、系统、供应商、故障、审批规则分散在不同文件中。后面检索能否成功，取决于这些点有没有被连成图。</p>
+<h2>2.2 动手：构建索引</h2>
+<pre><code class="language-text">python scripts/01_build_index.py
+</code></pre>
+<p>脚本会读取原文，装入 <code>common/seed_data.py</code> 里的种子图，写出 <code>index/graph_index.json</code>。</p>
+<p>种子图里每条实体和关系都带了 <code>text_unit_ids</code>，这就是溯源：图上的结论要能回到原文。</p>
+<h2>2.3 动手：检查索引</h2>
+<pre><code class="language-text">python scripts/02_inspect_index.py
+</code></pre>
+<p>建议按这个顺序看输出：</p>
+<ol>
+<li>实体有哪些类型：<code>PERSON</code> / <code>ORG</code> / <code>SYSTEM</code> / <code>VENDOR</code> / <code>EVENT</code> / <code>POLICY</code></li>
+<li>关系是不是你在原文里读到的那些事实</li>
+<li>四个社区报告分别概括了什么主题</li>
+<li>「酒店查询失败」的 1 跳邻居是否包括：星河差旅系统、云栈科技、途安信息、紧急采购</li>
+</ol>
+<h2>2.4 和官方流水线的对应关系</h2>
+<table>
+<thead>
+<tr>
+<th>本实验</th>
+<th>官方 GraphRAG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data/docs/*.txt</code></td>
+<td>Document</td>
+</tr>
+<tr>
+<td>一篇文档一个 TextUnit</td>
+<td>按 token 切块得到的 TextUnit</td>
+</tr>
+<tr>
+<td><code>seed_data.ENTITIES</code></td>
+<td>LLM 抽取并合并后的实体表</td>
+</tr>
+<tr>
+<td><code>seed_data.RELATIONSHIPS</code></td>
+<td>LLM 抽取并合并后的关系表</td>
+</tr>
+<tr>
+<td>手工划分的 4 个社区</td>
+<td>Leiden 层次社区</td>
+</tr>
+<tr>
+<td>手写 <code>report</code></td>
+<td>LLM 生成的 Community Report</td>
+</tr>
+</tbody>
+</table>
+<p>真实项目里，最容易出问题的是抽取：漏实体、重名未合并、关系方向反了、描述太空。本实验先假设抽取正确，是为了单独观察检索。</p>
+<h2>小结</h2>
+<ul>
+<li>索引的核心不是一个向量库，而是一组可追溯的表。</li>
+<li>实体负责当入口，关系负责跳转，TextUnit 负责提供原文依据，社区报告负责提供主题摘要。</li>
+</ul>
+<h2>小练习</h2>
+<p>在 <code>02_inspect_index.py</code> 里把 <code>focus</code> 改成 <code>e_urgent</code>，再跑一次。确认「紧急采购」能连到赵敏。</p>
+</section>
+
+<section class="chapter" id="lesson-03">
+  <p class="kicker">第 3 课</p>
+  <h1>第 3 课：检索模式与对比</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>能口述 Local Search 的四步：找入口实体、沿边扩展、收集原文和社区报告、组装上下文。</li>
+<li>能口述 Global Search 为什么要读社区报告。</li>
+<li>能根据对比脚本的输出，判断三类问题各自适合哪种检索。</li>
+</ul>
+<h2>3.1 Local Search</h2>
+<p>对应脚本：<code>python scripts/03_local_search.py</code></p>
+<p>本实验的简化流程：</p>
+<ol>
+<li>用问题匹配实体标题、别名和描述，选出入口实体。</li>
+<li>从入口实体出发做 2 跳扩展。公司、部门这类高度数节点只收录、不再继续向外扩散，避免扫到全图。</li>
+<li>收集这些实体和关系指向的 TextUnit。</li>
+<li>附上相关社区报告。</li>
+</ol>
+<p>官方 Local Search 还会按上下文窗口配额，给原文、社区报告、实体关系分配比例。本实验先把收集到的材料全部打印出来，便于观察。</p>
+<p>对审批链问题，你应该能在扩展结果里看到：</p>
+<pre><code class="language-text">酒店查询失败 → 途安信息 / 紧急采购 → 赵敏
+</code></pre>
+<h2>3.2 三种问题的对比</h2>
+<p>运行：</p>
+<pre><code class="language-text">python scripts/04_compare_retrieve.py
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>例子</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接定位</td>
+<td>一线城市住宿上限</td>
+<td>向量检索通常就能拿到 600</td>
+</tr>
+<tr>
+<td>多跳</td>
+<td>故障后切换供应商由谁批准</td>
+<td>向量 top-2 容易停在故障和系统文档；Local Search 应补上紧急采购和赵敏</td>
+</tr>
+<tr>
+<td>全局</td>
+<td>这批资料有哪些主题</td>
+<td>向量 top-2 只能覆盖两篇原文；Global Search 会给出四份社区报告</td>
+</tr>
+</tbody>
+</table>
+<p>向量检索这里按「一篇文档一块」取 top-2，是为了把「跨文档链路被截断」演示清楚。生产中的经典 RAG 会切得更碎，但只要答案依赖 top-k 之外的文档，同类问题仍会出现。</p>
+<h2>3.3 生成阶段</h2>
+<p>检索对比不依赖模型。若已配置 LLM，脚本会把两种上下文分别交给模型。这时重点看：</p>
+<ul>
+<li>答案是否引用了上下文里真实存在的事实</li>
+<li>多跳题有没有把批准人说出来</li>
+<li>全局题有没有覆盖多个主题</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>Local Search 解决的是「从相关实体走到答案所需的邻居」。</li>
+<li>Global Search 解决的是「先看全集主题，再回答」。</li>
+<li>直接定位题继续用向量检索即可，GraphRAG 并不是所有问题的默认选项。</li>
+</ul>
+<h2>小练习</h2>
+<p>把 <code>04_compare_retrieve.py</code> 里多跳题的 <code>vector_k</code> 改成 4 再跑。观察向量检索是否终于拿到采购政策。然后想一想：如果语料变成 500 篇，只靠加大 k 会付出什么代价。</p>
+</section>
+
+<section class="chapter" id="lesson-04">
+  <p class="kicker">第 4 课</p>
+  <h1>第 4 课：练习与检查清单</h1>
+  <h2>练习 1：补一条关系</h2>
+<p>假设法务会签人是「周琪」，合同变更必须她会签。</p>
+<ol>
+<li>在 <code>data/docs/04_采购政策.txt</code> 补上这句话。</li>
+<li>在 <code>common/seed_data.py</code> 增加实体「周琪」和关系「合同变更 → 会签人 → 周琪」。</li>
+<li>重新运行 <code>python scripts/01_build_index.py</code> 和 <code>python scripts/02_inspect_index.py</code>。</li>
+</ol>
+<p>完成标准：检查脚本能打印出周琪，以及她和合同变更相关的关系。</p>
+<h2>练习 2：自己提一个多跳问题</h2>
+<p>再写一个必须跨至少 3 篇文档才能回答的问题。先用 <code>vector_search</code> 看 top-2，再用 <code>local_search</code> 看扩展结果。</p>
+<p>完成标准：你能指出向量检索缺了哪一个关键事实，以及 Local Search 是从哪个入口实体跳过去的。</p>
+<h2>练习 3：全局题</h2>
+<p>给四个社区报告各改一句，使主题区分更清楚。再跑全局题，看 Global Search 上下文是否仍然覆盖组织、供应商、故障、制度。</p>
+<h2>掌握检查清单</h2>
+<ul>
+<li>☐ 能说明经典 RAG 和 GraphRAG 的检索单元有何不同</li>
+<li>☐ 能指出本实验索引里的 Entity、Relationship、TextUnit、Community Report</li>
+<li>☐ 能从「酒店查询失败」走到「赵敏」，并说出中间经过哪些关系</li>
+<li>☐ 能解释为什么直接定位题不必上 GraphRAG</li>
+<li>☐ 能解释全局题为什么要读社区报告</li>
+<li>☐ 知道种子图只是教学替身，真实系统还要做 LLM 抽取、实体合并和社区发现</li>
+<li>☐ 知道 GraphRAG 的主要成本在索引阶段</li>
+</ul>
+<h2>下一步</h2>
+<p>最小实验跑通后，可以继续：</p>
+<ol>
+<li>阅读 Microsoft GraphRAG 文档中的 Indexing Dataflow 与 Query Overview。</li>
+<li>用官方库对同一批 <code>data/docs</code> 建一次真实索引，对照它抽出的实体是否接近本实验的种子图。</li>
+<li>把 Local Search 收成一个检索工具，接到你已有的 RAG Agent 上，由问题类型决定走向量检索还是图检索。</li>
+</ol>
+</section>
+
+<section class="chapter" id="appendix-a">
+  <p class="kicker">附录 A</p>
+  <h1>样例原文 data/docs</h1>
+  <p class="note">这 5 篇短文是实验语料。人名、系统、供应商、故障和审批规则分散在不同文件里，多跳问题必须把它们连起来。</p>
+<h2>data/docs/01_组织架构.txt</h2>
+<pre><code class="language-text">星河科技组织架构（内部资料）
+
+星河科技设有差旅产品部、采购部和财务部。
+
+王芳是差旅产品部经理，负责差旅产品线的人员与优先级安排。
+李雷是差旅产品部工程师，向王芳汇报，日常负责星河差旅系统的稳定性。
+赵敏是采购部经理，负责供应商准入、合同事务。
+陈晨是财务部审核专员，负责差旅报销单据复核。
+</code></pre>
+<h2>data/docs/02_系统与供应商.txt</h2>
+<pre><code class="language-text">星河差旅系统与供应商
+
+星河差旅系统面向员工提供出差申请、酒店查询和行程同步。
+酒店库存接口目前由云栈科技提供，合同编号 HT-2024-09，到期日为 2026-12-31。
+采购部已完成途安信息的备用评估，途安信息可作为酒店库存接口的切换对象。
+系统负责人是李雷。接口异常时，李雷负责技术切换；供应商切换本身要走采购流程。
+</code></pre>
+<h2>data/docs/03_故障记录.txt</h2>
+<pre><code class="language-text">故障记录 INC-2026-1220
+
+2026-12-20，星河差旅系统出现酒店查询失败，员工无法检索一线城市的酒店库存。
+排查结论：云栈科技接口证书过期，导致库存查询全部超时。
+临时方案：将酒店库存查询切换到备用供应商途安信息。
+注意：切换供应商属于紧急采购，不能只由系统负责人自行决定。
+</code></pre>
+<h2>data/docs/04_采购政策.txt</h2>
+<pre><code class="language-text">采购与供应商政策
+
+1. 常规采购：金额低于 2 万元由需求部门经理提出，采购部备案。
+2. 紧急采购：生产或核心系统中断时，允许先启用备用供应商，但必须由采购部经理批准。
+3. 合同变更：供应商合同主体或接口范围变更，需法务会签。
+4. 赵敏作为采购部经理，是紧急采购的批准人。
+</code></pre>
+<h2>data/docs/05_差旅报销.txt</h2>
+<pre><code class="language-text">差旅报销政策
+
+1. 一线城市住宿每晚上限 600 元，其他城市上限 400 元。
+2. 餐饮补助标准为早餐 30、午餐 50、晚餐 50（单位：元）。
+3. 差旅结束后 7 个工作日内提交发票与行程单。
+4. 陈晨负责复核报销单据是否符合上述标准。
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-b">
+  <p class="kicker">附录 B</p>
+  <h1>索引产物摘要（不含向量）</h1>
+  <p class="note">下面是运行实验 1 后的索引摘要。向量字段已省略，只保留教学需要对照的表结构。</p>
+<h2>规模</h2>
+<table><thead><tr><th>对象</th><th>数量</th></tr></thead><tbody>
+<tr><td>Document</td><td>5</td></tr>
+<tr><td>TextUnit</td><td>5</td></tr>
+<tr><td>Entity</td><td>15</td></tr>
+<tr><td>Relationship</td><td>20</td></tr>
+<tr><td>Community</td><td>4</td></tr>
+</tbody></table>
+<h2>实体</h2>
+<table><thead><tr><th>ID</th><th>名称</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td>e_xinghe</td><td>星河科技</td><td>ORG</td><td>本批内部资料所属公司。</td></tr>
+<tr><td>e_travel_dept</td><td>差旅产品部</td><td>ORG</td><td>负责差旅产品线的部门。</td></tr>
+<tr><td>e_proc_dept</td><td>采购部</td><td>ORG</td><td>负责供应商、合同与采购流程的部门。</td></tr>
+<tr><td>e_fin_dept</td><td>财务部</td><td>ORG</td><td>负责报销审核的部门。</td></tr>
+<tr><td>e_wangfang</td><td>王芳</td><td>PERSON</td><td>差旅产品部经理。</td></tr>
+<tr><td>e_lilei</td><td>李雷</td><td>PERSON</td><td>差旅产品部工程师，星河差旅系统负责人，向王芳汇报。</td></tr>
+<tr><td>e_zhaomin</td><td>赵敏</td><td>PERSON</td><td>采购部经理，紧急采购批准人。</td></tr>
+<tr><td>e_chenchen</td><td>陈晨</td><td>PERSON</td><td>财务部审核专员，复核差旅报销单据。</td></tr>
+<tr><td>e_sys</td><td>星河差旅系统</td><td>SYSTEM</td><td>员工出差申请、酒店查询和行程同步系统。</td></tr>
+<tr><td>e_yunzhan</td><td>云栈科技</td><td>VENDOR</td><td>当前酒店库存接口供应商，合同 HT-2024-09。</td></tr>
+<tr><td>e_tuan</td><td>途安信息</td><td>VENDOR</td><td>酒店库存接口的备用供应商。</td></tr>
+<tr><td>e_contract</td><td>HT-2024-09</td><td>CONTRACT</td><td>云栈科技酒店库存接口合同，2026-12-31 到期。</td></tr>
+<tr><td>e_incident</td><td>酒店查询失败</td><td>EVENT</td><td>2026-12-20 星河差旅系统无法检索一线城市酒店库存。</td></tr>
+<tr><td>e_urgent</td><td>紧急采购</td><td>POLICY</td><td>核心系统中断时可先启用备用供应商，但必须由采购部经理批准。</td></tr>
+<tr><td>e_hotel_cap</td><td>一线城市住宿上限</td><td>POLICY</td><td>一线城市住宿每晚上限 600 元。</td></tr>
+</tbody></table>
+<h2>关系</h2>
+<table><thead><tr><th>ID</th><th>起点</th><th>关系</th><th>终点</th></tr></thead><tbody>
+<tr><td>r01</td><td>星河科技</td><td>设有</td><td>差旅产品部</td></tr>
+<tr><td>r02</td><td>星河科技</td><td>设有</td><td>采购部</td></tr>
+<tr><td>r03</td><td>星河科技</td><td>设有</td><td>财务部</td></tr>
+<tr><td>r04</td><td>王芳</td><td>经理</td><td>差旅产品部</td></tr>
+<tr><td>r05</td><td>李雷</td><td>属于</td><td>差旅产品部</td></tr>
+<tr><td>r06</td><td>李雷</td><td>汇报给</td><td>王芳</td></tr>
+<tr><td>r07</td><td>李雷</td><td>负责</td><td>星河差旅系统</td></tr>
+<tr><td>r08</td><td>赵敏</td><td>经理</td><td>采购部</td></tr>
+<tr><td>r09</td><td>陈晨</td><td>属于</td><td>财务部</td></tr>
+<tr><td>r10</td><td>星河差旅系统</td><td>当前供应商</td><td>云栈科技</td></tr>
+<tr><td>r11</td><td>星河差旅系统</td><td>备用供应商</td><td>途安信息</td></tr>
+<tr><td>r12</td><td>云栈科技</td><td>签署</td><td>HT-2024-09</td></tr>
+<tr><td>r13</td><td>酒店查询失败</td><td>发生于</td><td>星河差旅系统</td></tr>
+<tr><td>r14</td><td>酒店查询失败</td><td>根因</td><td>云栈科技</td></tr>
+<tr><td>r15</td><td>酒店查询失败</td><td>临时方案</td><td>途安信息</td></tr>
+<tr><td>r16</td><td>酒店查询失败</td><td>触发</td><td>紧急采购</td></tr>
+<tr><td>r17</td><td>紧急采购</td><td>批准人</td><td>赵敏</td></tr>
+<tr><td>r18</td><td>紧急采购</td><td>归口</td><td>采购部</td></tr>
+<tr><td>r19</td><td>一线城市住宿上限</td><td>复核人</td><td>陈晨</td></tr>
+<tr><td>r20</td><td>星河差旅系统</td><td>采购流程</td><td>采购部</td></tr>
+</tbody></table>
+<h2>社区报告</h2>
+<h3>组织与人员</h3>
+<p>成员：星河科技、差旅产品部、采购部、财务部、王芳、李雷、赵敏、陈晨</p>
+<p>星河科技下设差旅产品部、采购部和财务部。王芳管理差旅产品部，李雷负责系统并向王芳汇报。赵敏管理采购部，陈晨负责财务复核。</p>
+<h3>系统与供应商</h3>
+<p>成员：星河差旅系统、云栈科技、途安信息、HT-2024-09、李雷、采购部</p>
+<p>星河差旅系统的酒店库存接口当前由云栈科技提供，合同 HT-2024-09。途安信息是备用供应商。李雷负责技术切换，供应商切换需走采购流程。</p>
+<h3>故障与处置</h3>
+<p>成员：酒店查询失败、星河差旅系统、云栈科技、途安信息、紧急采购</p>
+<p>INC-2026-1220 中，星河差旅系统酒店查询失败，根因是云栈科技证书过期，临时方案是切换到途安信息。该切换属于紧急采购。</p>
+<h3>制度与审批</h3>
+<p>成员：紧急采购、赵敏、采购部、一线城市住宿上限、陈晨</p>
+<p>紧急采购须由采购部经理赵敏批准。一线城市住宿每晚上限 600 元，报销单据由陈晨复核。</p>
+</section>
+
+<section class="chapter" id="appendix-c">
+  <p class="kicker">附录 C</p>
+  <h1>common/seed_data.py</h1>
+  <p class="note">教学用种子图：TextUnit、实体、关系和社区报告。对应官方 GraphRAG 抽取完成后的索引表。</p><pre><code class="language-python">&quot;&quot;&quot;
+教学用种子图：对应 data/docs 的理想抽取结果。
+
+真实 GraphRAG 会用 LLM 从 TextUnit 抽出实体和关系。
+本实验先用人工对齐的种子图，保证离线可复现，把注意力放在：
+索引产物长什么样、Local Search 如何沿边扩展、和向量检索差在哪里。
+&quot;&quot;&quot;
+from __future__ import annotations
+
+# 每个 TextUnit 对应一篇样例文档，便于对照原文。
+TEXT_UNITS = [
+    {
+        &quot;id&quot;: &quot;tu_org&quot;,
+        &quot;source&quot;: &quot;01_组织架构.txt&quot;,
+        &quot;text&quot;: (
+            &quot;星河科技设有差旅产品部、采购部和财务部。&quot;
+            &quot;王芳是差旅产品部经理。李雷是差旅产品部工程师，向王芳汇报，负责星河差旅系统。&quot;
+            &quot;赵敏是采购部经理。陈晨是财务部审核专员，负责差旅报销单据复核。&quot;
+        ),
+    },
+    {
+        &quot;id&quot;: &quot;tu_sys&quot;,
+        &quot;source&quot;: &quot;02_系统与供应商.txt&quot;,
+        &quot;text&quot;: (
+            &quot;星河差旅系统提供出差申请、酒店查询和行程同步。&quot;
+            &quot;酒店库存接口由云栈科技提供，合同 HT-2024-09。&quot;
+            &quot;途安信息是备用供应商。系统负责人是李雷；供应商切换要走采购流程。&quot;
+        ),
+    },
+    {
+        &quot;id&quot;: &quot;tu_inc&quot;,
+        &quot;source&quot;: &quot;03_故障记录.txt&quot;,
+        &quot;text&quot;: (
+            &quot;INC-2026-1220：星河差旅系统酒店查询失败。&quot;
+            &quot;根因是云栈科技接口证书过期。临时方案是切换到途安信息。&quot;
+            &quot;切换供应商属于紧急采购，不能只由系统负责人自行决定。&quot;
+        ),
+    },
+    {
+        &quot;id&quot;: &quot;tu_proc&quot;,
+        &quot;source&quot;: &quot;04_采购政策.txt&quot;,
+        &quot;text&quot;: (
+            &quot;紧急采购：核心系统中断时，允许先启用备用供应商，但必须由采购部经理批准。&quot;
+            &quot;赵敏作为采购部经理，是紧急采购的批准人。合同变更需法务会签。&quot;
+        ),
+    },
+    {
+        &quot;id&quot;: &quot;tu_travel&quot;,
+        &quot;source&quot;: &quot;05_差旅报销.txt&quot;,
+        &quot;text&quot;: (
+            &quot;一线城市住宿每晚上限 600 元，其他城市上限 400 元。&quot;
+            &quot;餐饮补助：早餐 30、午餐 50、晚餐 50。报销需在 7 个工作日内提交。&quot;
+            &quot;陈晨负责复核报销单据。&quot;
+        ),
+    },
+]
+
+ENTITIES = [
+    {&quot;id&quot;: &quot;e_xinghe&quot;, &quot;title&quot;: &quot;星河科技&quot;, &quot;type&quot;: &quot;ORG&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;本批内部资料所属公司。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;e_travel_dept&quot;, &quot;title&quot;: &quot;差旅产品部&quot;, &quot;type&quot;: &quot;ORG&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;负责差旅产品线的部门。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;e_proc_dept&quot;, &quot;title&quot;: &quot;采购部&quot;, &quot;type&quot;: &quot;ORG&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;负责供应商、合同与采购流程的部门。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;, &quot;tu_sys&quot;, &quot;tu_proc&quot;]},
+    {&quot;id&quot;: &quot;e_fin_dept&quot;, &quot;title&quot;: &quot;财务部&quot;, &quot;type&quot;: &quot;ORG&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;负责报销审核的部门。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;e_wangfang&quot;, &quot;title&quot;: &quot;王芳&quot;, &quot;type&quot;: &quot;PERSON&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;差旅产品部经理。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;e_lilei&quot;, &quot;title&quot;: &quot;李雷&quot;, &quot;type&quot;: &quot;PERSON&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;差旅产品部工程师，星河差旅系统负责人，向王芳汇报。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;, &quot;tu_sys&quot;]},
+    {&quot;id&quot;: &quot;e_zhaomin&quot;, &quot;title&quot;: &quot;赵敏&quot;, &quot;type&quot;: &quot;PERSON&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;采购部经理，紧急采购批准人。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;, &quot;tu_proc&quot;]},
+    {&quot;id&quot;: &quot;e_chenchen&quot;, &quot;title&quot;: &quot;陈晨&quot;, &quot;type&quot;: &quot;PERSON&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;财务部审核专员，复核差旅报销单据。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;, &quot;tu_travel&quot;]},
+    {&quot;id&quot;: &quot;e_sys&quot;, &quot;title&quot;: &quot;星河差旅系统&quot;, &quot;type&quot;: &quot;SYSTEM&quot;, &quot;aliases&quot;: [&quot;差旅系统&quot;], &quot;description&quot;: &quot;员工出差申请、酒店查询和行程同步系统。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;, &quot;tu_sys&quot;, &quot;tu_inc&quot;]},
+    {&quot;id&quot;: &quot;e_yunzhan&quot;, &quot;title&quot;: &quot;云栈科技&quot;, &quot;type&quot;: &quot;VENDOR&quot;, &quot;aliases&quot;: [&quot;云栈&quot;], &quot;description&quot;: &quot;当前酒店库存接口供应商，合同 HT-2024-09。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_sys&quot;, &quot;tu_inc&quot;]},
+    {&quot;id&quot;: &quot;e_tuan&quot;, &quot;title&quot;: &quot;途安信息&quot;, &quot;type&quot;: &quot;VENDOR&quot;, &quot;aliases&quot;: [&quot;途安&quot;], &quot;description&quot;: &quot;酒店库存接口的备用供应商。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_sys&quot;, &quot;tu_inc&quot;]},
+    {&quot;id&quot;: &quot;e_contract&quot;, &quot;title&quot;: &quot;HT-2024-09&quot;, &quot;type&quot;: &quot;CONTRACT&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;云栈科技酒店库存接口合同，2026-12-31 到期。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_sys&quot;]},
+    {&quot;id&quot;: &quot;e_incident&quot;, &quot;title&quot;: &quot;酒店查询失败&quot;, &quot;type&quot;: &quot;EVENT&quot;, &quot;aliases&quot;: [&quot;INC-2026-1220&quot;, &quot;酒店查询故障&quot;], &quot;description&quot;: &quot;2026-12-20 星河差旅系统无法检索一线城市酒店库存。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_inc&quot;]},
+    {&quot;id&quot;: &quot;e_urgent&quot;, &quot;title&quot;: &quot;紧急采购&quot;, &quot;type&quot;: &quot;POLICY&quot;, &quot;aliases&quot;: [], &quot;description&quot;: &quot;核心系统中断时可先启用备用供应商，但必须由采购部经理批准。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_inc&quot;, &quot;tu_proc&quot;]},
+    {&quot;id&quot;: &quot;e_hotel_cap&quot;, &quot;title&quot;: &quot;一线城市住宿上限&quot;, &quot;type&quot;: &quot;POLICY&quot;, &quot;aliases&quot;: [&quot;一线城市酒店&quot;, &quot;住宿上限&quot;, &quot;一线城市住宿&quot;], &quot;description&quot;: &quot;一线城市住宿每晚上限 600 元。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_travel&quot;]},
+]
+
+RELATIONSHIPS = [
+    {&quot;id&quot;: &quot;r01&quot;, &quot;source&quot;: &quot;e_xinghe&quot;, &quot;target&quot;: &quot;e_travel_dept&quot;, &quot;rel&quot;: &quot;设有&quot;, &quot;description&quot;: &quot;星河科技设有差旅产品部。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;r02&quot;, &quot;source&quot;: &quot;e_xinghe&quot;, &quot;target&quot;: &quot;e_proc_dept&quot;, &quot;rel&quot;: &quot;设有&quot;, &quot;description&quot;: &quot;星河科技设有采购部。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;r03&quot;, &quot;source&quot;: &quot;e_xinghe&quot;, &quot;target&quot;: &quot;e_fin_dept&quot;, &quot;rel&quot;: &quot;设有&quot;, &quot;description&quot;: &quot;星河科技设有财务部。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;r04&quot;, &quot;source&quot;: &quot;e_wangfang&quot;, &quot;target&quot;: &quot;e_travel_dept&quot;, &quot;rel&quot;: &quot;经理&quot;, &quot;description&quot;: &quot;王芳是差旅产品部经理。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;r05&quot;, &quot;source&quot;: &quot;e_lilei&quot;, &quot;target&quot;: &quot;e_travel_dept&quot;, &quot;rel&quot;: &quot;属于&quot;, &quot;description&quot;: &quot;李雷是差旅产品部工程师。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;r06&quot;, &quot;source&quot;: &quot;e_lilei&quot;, &quot;target&quot;: &quot;e_wangfang&quot;, &quot;rel&quot;: &quot;汇报给&quot;, &quot;description&quot;: &quot;李雷向王芳汇报。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;r07&quot;, &quot;source&quot;: &quot;e_lilei&quot;, &quot;target&quot;: &quot;e_sys&quot;, &quot;rel&quot;: &quot;负责&quot;, &quot;description&quot;: &quot;李雷负责星河差旅系统。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;, &quot;tu_sys&quot;]},
+    {&quot;id&quot;: &quot;r08&quot;, &quot;source&quot;: &quot;e_zhaomin&quot;, &quot;target&quot;: &quot;e_proc_dept&quot;, &quot;rel&quot;: &quot;经理&quot;, &quot;description&quot;: &quot;赵敏是采购部经理。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;, &quot;tu_proc&quot;]},
+    {&quot;id&quot;: &quot;r09&quot;, &quot;source&quot;: &quot;e_chenchen&quot;, &quot;target&quot;: &quot;e_fin_dept&quot;, &quot;rel&quot;: &quot;属于&quot;, &quot;description&quot;: &quot;陈晨是财务部审核专员。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_org&quot;]},
+    {&quot;id&quot;: &quot;r10&quot;, &quot;source&quot;: &quot;e_sys&quot;, &quot;target&quot;: &quot;e_yunzhan&quot;, &quot;rel&quot;: &quot;当前供应商&quot;, &quot;description&quot;: &quot;酒店库存接口目前由云栈科技提供。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_sys&quot;]},
+    {&quot;id&quot;: &quot;r11&quot;, &quot;source&quot;: &quot;e_sys&quot;, &quot;target&quot;: &quot;e_tuan&quot;, &quot;rel&quot;: &quot;备用供应商&quot;, &quot;description&quot;: &quot;途安信息可作为酒店库存接口的切换对象。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_sys&quot;, &quot;tu_inc&quot;]},
+    {&quot;id&quot;: &quot;r12&quot;, &quot;source&quot;: &quot;e_yunzhan&quot;, &quot;target&quot;: &quot;e_contract&quot;, &quot;rel&quot;: &quot;签署&quot;, &quot;description&quot;: &quot;云栈科技合同编号 HT-2024-09。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_sys&quot;]},
+    {&quot;id&quot;: &quot;r13&quot;, &quot;source&quot;: &quot;e_incident&quot;, &quot;target&quot;: &quot;e_sys&quot;, &quot;rel&quot;: &quot;发生于&quot;, &quot;description&quot;: &quot;酒店查询失败发生在星河差旅系统。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_inc&quot;]},
+    {&quot;id&quot;: &quot;r14&quot;, &quot;source&quot;: &quot;e_incident&quot;, &quot;target&quot;: &quot;e_yunzhan&quot;, &quot;rel&quot;: &quot;根因&quot;, &quot;description&quot;: &quot;根因是云栈科技接口证书过期。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_inc&quot;]},
+    {&quot;id&quot;: &quot;r15&quot;, &quot;source&quot;: &quot;e_incident&quot;, &quot;target&quot;: &quot;e_tuan&quot;, &quot;rel&quot;: &quot;临时方案&quot;, &quot;description&quot;: &quot;临时方案是切换到途安信息。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_inc&quot;]},
+    {&quot;id&quot;: &quot;r16&quot;, &quot;source&quot;: &quot;e_incident&quot;, &quot;target&quot;: &quot;e_urgent&quot;, &quot;rel&quot;: &quot;触发&quot;, &quot;description&quot;: &quot;切换供应商属于紧急采购。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_inc&quot;]},
+    {&quot;id&quot;: &quot;r17&quot;, &quot;source&quot;: &quot;e_urgent&quot;, &quot;target&quot;: &quot;e_zhaomin&quot;, &quot;rel&quot;: &quot;批准人&quot;, &quot;description&quot;: &quot;紧急采购由采购部经理赵敏批准。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_proc&quot;]},
+    {&quot;id&quot;: &quot;r18&quot;, &quot;source&quot;: &quot;e_urgent&quot;, &quot;target&quot;: &quot;e_proc_dept&quot;, &quot;rel&quot;: &quot;归口&quot;, &quot;description&quot;: &quot;紧急采购由采购部经理批准。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_proc&quot;]},
+    {&quot;id&quot;: &quot;r19&quot;, &quot;source&quot;: &quot;e_hotel_cap&quot;, &quot;target&quot;: &quot;e_chenchen&quot;, &quot;rel&quot;: &quot;复核人&quot;, &quot;description&quot;: &quot;陈晨复核住宿等报销标准。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_travel&quot;]},
+    {&quot;id&quot;: &quot;r20&quot;, &quot;source&quot;: &quot;e_sys&quot;, &quot;target&quot;: &quot;e_proc_dept&quot;, &quot;rel&quot;: &quot;采购流程&quot;, &quot;description&quot;: &quot;供应商切换要走采购流程。&quot;, &quot;text_unit_ids&quot;: [&quot;tu_sys&quot;]},
+]
+
+# 教学用社区：按主题手工划分，对应 GraphRAG 里 Leiden 聚类后的社区。
+COMMUNITIES = [
+    {
+        &quot;id&quot;: &quot;c_org&quot;,
+        &quot;title&quot;: &quot;组织与人员&quot;,
+        &quot;level&quot;: 0,
+        &quot;entity_ids&quot;: [&quot;e_xinghe&quot;, &quot;e_travel_dept&quot;, &quot;e_proc_dept&quot;, &quot;e_fin_dept&quot;, &quot;e_wangfang&quot;, &quot;e_lilei&quot;, &quot;e_zhaomin&quot;, &quot;e_chenchen&quot;],
+        &quot;report&quot;: &quot;星河科技下设差旅产品部、采购部和财务部。王芳管理差旅产品部，李雷负责系统并向王芳汇报。赵敏管理采购部，陈晨负责财务复核。&quot;,
+    },
+    {
+        &quot;id&quot;: &quot;c_sys&quot;,
+        &quot;title&quot;: &quot;系统与供应商&quot;,
+        &quot;level&quot;: 0,
+        &quot;entity_ids&quot;: [&quot;e_sys&quot;, &quot;e_yunzhan&quot;, &quot;e_tuan&quot;, &quot;e_contract&quot;, &quot;e_lilei&quot;, &quot;e_proc_dept&quot;],
+        &quot;report&quot;: &quot;星河差旅系统的酒店库存接口当前由云栈科技提供，合同 HT-2024-09。途安信息是备用供应商。李雷负责技术切换，供应商切换需走采购流程。&quot;,
+    },
+    {
+        &quot;id&quot;: &quot;c_inc&quot;,
+        &quot;title&quot;: &quot;故障与处置&quot;,
+        &quot;level&quot;: 0,
+        &quot;entity_ids&quot;: [&quot;e_incident&quot;, &quot;e_sys&quot;, &quot;e_yunzhan&quot;, &quot;e_tuan&quot;, &quot;e_urgent&quot;],
+        &quot;report&quot;: &quot;INC-2026-1220 中，星河差旅系统酒店查询失败，根因是云栈科技证书过期，临时方案是切换到途安信息。该切换属于紧急采购。&quot;,
+    },
+    {
+        &quot;id&quot;: &quot;c_policy&quot;,
+        &quot;title&quot;: &quot;制度与审批&quot;,
+        &quot;level&quot;: 0,
+        &quot;entity_ids&quot;: [&quot;e_urgent&quot;, &quot;e_zhaomin&quot;, &quot;e_proc_dept&quot;, &quot;e_hotel_cap&quot;, &quot;e_chenchen&quot;],
+        &quot;report&quot;: &quot;紧急采购须由采购部经理赵敏批准。一线城市住宿每晚上限 600 元，报销单据由陈晨复核。&quot;,
+    },
+]
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-d">
+  <p class="kicker">附录 D</p>
+  <h1>common/retrieve.py</h1>
+  <p class="note">向量检索、Local Search、Global Search，以及上下文格式化。</p><pre><code class="language-python">&quot;&quot;&quot;向量检索、Local Search、Global Search。&quot;&quot;&quot;
+from __future__ import annotations
+
+from typing import Any
+
+from common.embeddings import cosine, embed
+from common.index_store import community_map, entity_map, neighbors, text_unit_map
+
+
+def vector_search(index: dict[str, Any], query: str, k: int = 2) -&gt; list[dict[str, Any]]:
+    &quot;&quot;&quot;经典 RAG：把每篇文档当成一块，按向量相似度取 top-k。&quot;&quot;&quot;
+    q = embed(query)
+    scored = []
+    for tu in index[&quot;text_units&quot;]:
+        text = tu.get(&quot;full_text&quot;) or tu[&quot;text&quot;]
+        scored.append(
+            {
+                &quot;id&quot;: tu[&quot;id&quot;],
+                &quot;source&quot;: tu[&quot;source&quot;],
+                &quot;text&quot;: text,
+                &quot;score&quot;: cosine(q, tu.get(&quot;embedding&quot;) or embed(text)),
+            }
+        )
+    scored.sort(key=lambda x: x[&quot;score&quot;], reverse=True)
+    return scored[:k]
+
+
+# 公司/部门节点度数高，只收录、不继续向外扩散，避免 2 跳扫到全图。
+HUB_ENTITY_IDS = {&quot;e_xinghe&quot;, &quot;e_travel_dept&quot;, &quot;e_proc_dept&quot;, &quot;e_fin_dept&quot;}
+
+
+def _keyword_hit_len(query: str, ent: dict[str, Any]) -&gt; int:
+    names = [ent[&quot;title&quot;], *ent.get(&quot;aliases&quot;, [])]
+    hits = [name for name in names if name and name in query]
+    return max((len(name) for name in hits), default=0)
+
+
+def _entity_score(query: str, q_vec: list[float], ent: dict[str, Any]) -&gt; float:
+    hit_len = _keyword_hit_len(query, ent)
+    semantic = cosine(q_vec, ent.get(&quot;embedding&quot;) or embed(ent[&quot;title&quot;] + ent[&quot;description&quot;]))
+    # 标题/别名命中优先，长匹配优于短匹配。
+    return hit_len * 10.0 + semantic
+
+
+def pick_seed_entities(index: dict[str, Any], query: str, k: int = 3) -&gt; list[dict[str, Any]]:
+    q_vec = embed(query)
+    ranked = []
+    for ent in index[&quot;entities&quot;]:
+        ranked.append({**ent, &quot;score&quot;: _entity_score(query, q_vec, ent)})
+    ranked.sort(key=lambda x: x[&quot;score&quot;], reverse=True)
+
+    keyword_hits = [e for e in ranked if _keyword_hit_len(query, e) &gt; 0]
+    if keyword_hits:
+        return keyword_hits[:k]
+    # 没有标题命中时只取最相近的 1 个入口，避免弱向量把无关实体带进来。
+    return ranked[:1]
+
+
+def local_search(
+    index: dict[str, Any],
+    query: str,
+    k_entities: int = 3,
+    hops: int = 2,
+) -&gt; dict[str, Any]:
+    &quot;&quot;&quot;
+    简化版 Local Search：
+    1. 用问题找到入口实体
+    2. 沿关系扩展 hops 跳
+    3. 收集实体、关系、原文 TextUnit、社区报告
+    &quot;&quot;&quot;
+    seeds = pick_seed_entities(index, query, k=k_entities)
+    selected_ids = {e[&quot;id&quot;] for e in seeds}
+    frontier = set(selected_ids)
+    collected_rels: dict[str, dict[str, Any]] = {}
+
+    for _ in range(hops):
+        nxt = set()
+        for eid in frontier:
+            if eid in HUB_ENTITY_IDS and eid not in {e[&quot;id&quot;] for e in seeds}:
+                continue
+            for rel, other in neighbors(index, eid):
+                collected_rels[rel[&quot;id&quot;]] = rel
+                if other not in selected_ids:
+                    nxt.add(other)
+        selected_ids.update(nxt)
+        frontier = nxt
+
+    entities = entity_map(index)
+    tus = text_unit_map(index)
+    comms = community_map(index)
+
+    related_tu_ids: list[str] = []
+    for eid in selected_ids:
+        for tid in entities[eid].get(&quot;text_unit_ids&quot;, []):
+            if tid not in related_tu_ids:
+                related_tu_ids.append(tid)
+    for rel in collected_rels.values():
+        for tid in rel.get(&quot;text_unit_ids&quot;, []):
+            if tid not in related_tu_ids:
+                related_tu_ids.append(tid)
+
+    related_comm_ids: list[str] = []
+    mapping = index.get(&quot;entity_to_communities&quot;, {})
+    for eid in selected_ids:
+        for cid in mapping.get(eid, []):
+            if cid not in related_comm_ids:
+                related_comm_ids.append(cid)
+
+    return {
+        &quot;query&quot;: query,
+        &quot;seed_entities&quot;: seeds,
+        &quot;entities&quot;: [entities[i] for i in selected_ids],
+        &quot;relationships&quot;: list(collected_rels.values()),
+        &quot;text_units&quot;: [tus[i] for i in related_tu_ids],
+        &quot;communities&quot;: [comms[i] for i in related_comm_ids],
+    }
+
+
+def global_search(index: dict[str, Any], query: str) -&gt; dict[str, Any]:
+    &quot;&quot;&quot;
+    简化版 Global Search：全局问题不靠原文 top-k，
+    而是把某一层的社区报告全部交给后续汇总。
+    &quot;&quot;&quot;
+    reports = []
+    q_vec = embed(query)
+    for comm in index[&quot;communities&quot;]:
+        reports.append(
+            {
+                &quot;id&quot;: comm[&quot;id&quot;],
+                &quot;title&quot;: comm[&quot;title&quot;],
+                &quot;report&quot;: comm[&quot;report&quot;],
+                &quot;score&quot;: cosine(q_vec, comm.get(&quot;embedding&quot;) or embed(comm[&quot;report&quot;])),
+            }
+        )
+    reports.sort(key=lambda x: x[&quot;score&quot;], reverse=True)
+    return {&quot;query&quot;: query, &quot;community_reports&quot;: reports}
+
+
+def format_vector_hits(hits: list[dict[str, Any]]) -&gt; str:
+    parts = []
+    for i, hit in enumerate(hits, 1):
+        parts.append(f&quot;[{i}] ({hit[&#x27;source&#x27;]}, score={hit[&#x27;score&#x27;]:.3f})\n{hit[&#x27;text&#x27;]}&quot;)
+    return &quot;\n\n&quot;.join(parts)
+
+
+def format_local_context(result: dict[str, Any]) -&gt; str:
+    lines = [&quot;## 入口实体&quot;]
+    for e in result[&quot;seed_entities&quot;]:
+        lines.append(f&quot;- {e[&#x27;title&#x27;]} ({e[&#x27;type&#x27;]}) score={e[&#x27;score&#x27;]:.3f}&quot;)
+
+    lines.append(&quot;\n## 扩展后的实体&quot;)
+    for e in sorted(result[&quot;entities&quot;], key=lambda x: x[&quot;title&quot;]):
+        lines.append(f&quot;- {e[&#x27;title&#x27;]} ({e[&#x27;type&#x27;]}): {e[&#x27;description&#x27;]}&quot;)
+
+    emap = {e[&quot;id&quot;]: e[&quot;title&quot;] for e in result[&quot;entities&quot;]}
+    # 关系两端可能都在扩展集中
+    lines.append(&quot;\n## 关系&quot;)
+    for rel in result[&quot;relationships&quot;]:
+        src = emap.get(rel[&quot;source&quot;], rel[&quot;source&quot;])
+        tgt = emap.get(rel[&quot;target&quot;], rel[&quot;target&quot;])
+        lines.append(f&quot;- {src} -[{rel[&#x27;rel&#x27;]}]-&gt; {tgt}: {rel[&#x27;description&#x27;]}&quot;)
+
+    lines.append(&quot;\n## 关联原文&quot;)
+    for tu in result[&quot;text_units&quot;]:
+        text = tu.get(&quot;full_text&quot;) or tu[&quot;text&quot;]
+        lines.append(f&quot;[{tu[&#x27;source&#x27;]}]\n{text}&quot;)
+
+    lines.append(&quot;\n## 社区报告&quot;)
+    for comm in result[&quot;communities&quot;]:
+        lines.append(f&quot;[{comm[&#x27;title&#x27;]}] {comm[&#x27;report&#x27;]}&quot;)
+    return &quot;\n&quot;.join(lines)
+
+
+def format_global_context(result: dict[str, Any]) -&gt; str:
+    parts = []
+    for i, item in enumerate(result[&quot;community_reports&quot;], 1):
+        parts.append(f&quot;[{i}] {item[&#x27;title&#x27;]}\n{item[&#x27;report&#x27;]}&quot;)
+    return &quot;\n\n&quot;.join(parts)
+
+
+def context_covers(text: str, facts: list[str]) -&gt; dict[str, bool]:
+    return {fact: fact in text for fact in facts}
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-e">
+  <p class="kicker">附录 E</p>
+  <h1>common/index_store.py</h1>
+  <p class="note">用种子图组装索引、落盘和加载，并提供邻居查询。</p><pre><code class="language-python">&quot;&quot;&quot;索引的构建、落盘与加载。&quot;&quot;&quot;
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from typing import Any
+
+from common.embeddings import embed
+from common.paths import DOCS_DIR, INDEX_DIR, INDEX_PATH
+from common.seed_data import COMMUNITIES, ENTITIES, RELATIONSHIPS, TEXT_UNITS
+
+
+def load_source_documents() -&gt; list[dict[str, str]]:
+    docs = []
+    for path in sorted(DOCS_DIR.glob(&quot;*.txt&quot;)):
+        docs.append({&quot;source&quot;: path.name, &quot;text&quot;: path.read_text(encoding=&quot;utf-8&quot;)})
+    return docs
+
+
+def _attach_embeddings(index: dict[str, Any]) -&gt; dict[str, Any]:
+    for ent in index[&quot;entities&quot;]:
+        blob = &quot; &quot;.join([ent[&quot;title&quot;], ent[&quot;type&quot;], ent[&quot;description&quot;], *ent.get(&quot;aliases&quot;, [])])
+        ent[&quot;embedding&quot;] = embed(blob)
+    for tu in index[&quot;text_units&quot;]:
+        tu[&quot;embedding&quot;] = embed(tu[&quot;text&quot;])
+    for comm in index[&quot;communities&quot;]:
+        comm[&quot;embedding&quot;] = embed(comm[&quot;title&quot;] + &quot; &quot; + comm[&quot;report&quot;])
+    return index
+
+
+def build_seed_index() -&gt; dict[str, Any]:
+    &quot;&quot;&quot;用种子图组装 GraphRAG 风格索引。&quot;&quot;&quot;
+    docs = load_source_documents()
+    source_by_name = {d[&quot;source&quot;]: d[&quot;text&quot;] for d in docs}
+
+    text_units = []
+    for tu in TEXT_UNITS:
+        item = dict(tu)
+        # 检索和展示时尽量用完整原文，种子 text 只作摘要对照。
+        item[&quot;full_text&quot;] = source_by_name.get(tu[&quot;source&quot;], tu[&quot;text&quot;])
+        text_units.append(item)
+
+    entity_to_communities: dict[str, list[str]] = defaultdict(list)
+    for comm in COMMUNITIES:
+        for eid in comm[&quot;entity_ids&quot;]:
+            entity_to_communities[eid].append(comm[&quot;id&quot;])
+
+    index = {
+        &quot;meta&quot;: {
+            &quot;name&quot;: &quot;xinghe-graphrag-seed&quot;,
+            &quot;mode&quot;: &quot;seed&quot;,
+            &quot;note&quot;: &quot;教学用种子图，对应 Microsoft GraphRAG 的实体/关系/社区/社区报告。&quot;,
+        },
+        &quot;documents&quot;: docs,
+        &quot;text_units&quot;: text_units,
+        &quot;entities&quot;: [dict(e) for e in ENTITIES],
+        &quot;relationships&quot;: [dict(r) for r in RELATIONSHIPS],
+        &quot;communities&quot;: [dict(c) for c in COMMUNITIES],
+        &quot;entity_to_communities&quot;: dict(entity_to_communities),
+    }
+    return _attach_embeddings(index)
+
+
+def save_index(index: dict[str, Any]) -&gt; None:
+    INDEX_DIR.mkdir(parents=True, exist_ok=True)
+    INDEX_PATH.write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding=&quot;utf-8&quot;)
+
+
+def load_index() -&gt; dict[str, Any]:
+    if not INDEX_PATH.exists():
+        index = build_seed_index()
+        save_index(index)
+        return index
+    return json.loads(INDEX_PATH.read_text(encoding=&quot;utf-8&quot;))
+
+
+def entity_map(index: dict[str, Any]) -&gt; dict[str, dict[str, Any]]:
+    return {e[&quot;id&quot;]: e for e in index[&quot;entities&quot;]}
+
+
+def text_unit_map(index: dict[str, Any]) -&gt; dict[str, dict[str, Any]]:
+    return {t[&quot;id&quot;]: t for t in index[&quot;text_units&quot;]}
+
+
+def community_map(index: dict[str, Any]) -&gt; dict[str, dict[str, Any]]:
+    return {c[&quot;id&quot;]: c for c in index[&quot;communities&quot;]}
+
+
+def neighbors(index: dict[str, Any], entity_id: str) -&gt; list[tuple[dict[str, Any], str]]:
+    &quot;&quot;&quot;返回 (关系, 对端实体id)。图按无向扩展，贴近 Local Search 的 fan-out。&quot;&quot;&quot;
+    out = []
+    for rel in index[&quot;relationships&quot;]:
+        if rel[&quot;source&quot;] == entity_id:
+            out.append((rel, rel[&quot;target&quot;]))
+        elif rel[&quot;target&quot;] == entity_id:
+            out.append((rel, rel[&quot;source&quot;]))
+    return out
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-f">
+  <p class="kicker">附录 F</p>
+  <h1>common/embeddings.py</h1>
+  <p class="note">离线哈希向量。语义弱，只保证实验可复现；正式项目应换成真实 embedding。</p><pre><code class="language-python">&quot;&quot;&quot;
+本地哈希向量，与 langchain_project 的 LocalHashEmbeddings 同一思路。
+离线可跑；语义弱，正式项目请换真实 embedding。
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+
+
+def tokenize(text: str) -&gt; list[str]:
+    text = text.lower()
+    text = re.sub(r&quot;\s+&quot;, &quot; &quot;, text).strip()
+    parts = re.findall(r&quot;[\u4e00-\u9fff]|[a-z0-9]+&quot;, text)
+    grams: list[str] = []
+    for p in parts:
+        grams.append(p)
+        if len(p) &gt; 1:
+            grams.extend(p[i : i + 2] for i in range(len(p) - 1))
+    grams.extend(parts[i] + &quot;_&quot; + parts[i + 1] for i in range(len(parts) - 1))
+    return grams or [&quot;_empty_&quot;]
+
+
+def embed(text: str, dim: int = 256) -&gt; list[float]:
+    vec = [0.0] * dim
+    for g in tokenize(text):
+        h = hashlib.md5(g.encode(&quot;utf-8&quot;)).hexdigest()
+        idx = int(h[:8], 16) % dim
+        sign = 1.0 if int(h[8:10], 16) % 2 == 0 else -1.0
+        vec[idx] += sign
+    norm = math.sqrt(sum(x * x for x in vec)) or 1.0
+    return [x / norm for x in vec]
+
+
+def cosine(a: list[float], b: list[float]) -&gt; float:
+    return sum(x * y for x, y in zip(a, b))
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-g">
+  <p class="kicker">附录 G</p>
+  <h1>common/llm.py</h1>
+  <p class="note">可选生成阶段。只有检测到父目录 .env 中的模型配置时才会调用。</p><pre><code class="language-python">&quot;&quot;&quot;可选 LLM：有环境变量才生成答案，密钥不打印。&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from common.paths import REPO_ROOT
+
+
+def load_env() -&gt; None:
+    env_path = REPO_ROOT / &quot;.env&quot;
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(env_path)
+    except Exception:
+        if env_path.exists():
+            for line in env_path.read_text(encoding=&quot;utf-8&quot;).splitlines():
+                line = line.strip()
+                if not line or line.startswith(&quot;#&quot;) or &quot;=&quot; not in line:
+                    continue
+                key, value = line.split(&quot;=&quot;, 1)
+                os.environ.setdefault(key.strip(), value.strip())
+
+
+def has_llm_config() -&gt; bool:
+    load_env()
+    return bool(os.environ.get(&quot;LLM_API_KEY&quot;) and os.environ.get(&quot;LLM_MODEL&quot;) and os.environ.get(&quot;LLM_API_BASE&quot;))
+
+
+def generate_answer(question: str, context: str) -&gt; str:
+    load_env()
+    from langchain_deepseek import ChatDeepSeek
+
+    model = ChatDeepSeek(
+        model=os.environ[&quot;LLM_MODEL&quot;],
+        api_key=os.environ[&quot;LLM_API_KEY&quot;],
+        api_base=os.environ[&quot;LLM_API_BASE&quot;],
+        temperature=0,
+    )
+    msg = model.invoke(
+        [
+            {
+                &quot;role&quot;: &quot;system&quot;,
+                &quot;content&quot;: &quot;只根据给定上下文回答。上下文没有的信息就说不知道。回答简短，并点出依据。&quot;,
+            },
+            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: f&quot;上下文:\n{context}\n\n问题:{question}&quot;},
+        ]
+    )
+    return str(msg.content)
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-h">
+  <p class="kicker">附录 H</p>
+  <h1>common/paths.py</h1>
+  <p class="note">文档、索引和仓库根路径。</p><pre><code class="language-python">&quot;&quot;&quot;路径常量。&quot;&quot;&quot;
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_ROOT / &quot;data&quot;
+DOCS_DIR = DATA_DIR / &quot;docs&quot;
+INDEX_DIR = PROJECT_ROOT / &quot;index&quot;
+INDEX_PATH = INDEX_DIR / &quot;graph_index.json&quot;
+REPO_ROOT = PROJECT_ROOT.parent
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-i">
+  <p class="kicker">附录 I</p>
+  <h1>scripts/01_build_index.py</h1>
+  <p class="note">实验 1：读取样例文档，写入教学索引。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 1】从样例文档构建教学索引
+
+覆盖知识点：
+- Document / TextUnit / Entity / Relationship / Community / Community Report
+- 种子图如何对应原文
+- 索引落盘位置
+
+运行：python scripts/01_build_index.py
+（离线可跑）
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.index_store import build_seed_index, load_source_documents, save_index
+from common.paths import INDEX_PATH
+
+
+def main() -&gt; None:
+    docs = load_source_documents()
+    print(f&quot;加载了 {len(docs)} 篇文档：&quot;)
+    for d in docs:
+        print(f&quot;- {d[&#x27;source&#x27;]} ({len(d[&#x27;text&#x27;])} 字)&quot;)
+
+    index = build_seed_index()
+    save_index(index)
+    print(&quot;\n索引已写入:&quot;, INDEX_PATH)
+    print(f&quot;TextUnit: {len(index[&#x27;text_units&#x27;])}&quot;)
+    print(f&quot;Entity: {len(index[&#x27;entities&#x27;])}&quot;)
+    print(f&quot;Relationship: {len(index[&#x27;relationships&#x27;])}&quot;)
+    print(f&quot;Community: {len(index[&#x27;communities&#x27;])}&quot;)
+    print(&quot;\n说明：本实验用人工对齐的种子图，模拟 GraphRAG 抽取完成后的索引。&quot;)
+    print(&quot;真实系统会用 LLM 从 TextUnit 抽取实体和关系，再做社区发现与报告生成。&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-j">
+  <p class="kicker">附录 J</p>
+  <h1>scripts/02_inspect_index.py</h1>
+  <p class="note">实验 2：打印实体、关系、社区报告，以及「酒店查询失败」的 1 跳邻居。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 2】检查索引产物
+
+覆盖知识点：
+- 实体、关系、溯源 TextUnit
+- 社区与社区报告
+- 从某个实体看出去的邻居
+
+运行：python scripts/02_inspect_index.py
+（离线可跑）
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.index_store import entity_map, load_index, neighbors
+
+
+def main() -&gt; None:
+    index = load_index()
+    entities = entity_map(index)
+
+    print(&quot;=&quot; * 60)
+    print(&quot;实体&quot;)
+    print(&quot;=&quot; * 60)
+    for ent in index[&quot;entities&quot;]:
+        print(f&quot;- {ent[&#x27;title&#x27;]} [{ent[&#x27;type&#x27;]}] {ent[&#x27;description&#x27;]}&quot;)
+
+    print(&quot;\n&quot; + &quot;=&quot; * 60)
+    print(&quot;关系&quot;)
+    print(&quot;=&quot; * 60)
+    for rel in index[&quot;relationships&quot;]:
+        src = entities[rel[&quot;source&quot;]][&quot;title&quot;]
+        tgt = entities[rel[&quot;target&quot;]][&quot;title&quot;]
+        print(f&quot;- {src} -[{rel[&#x27;rel&#x27;]}]-&gt; {tgt}&quot;)
+
+    print(&quot;\n&quot; + &quot;=&quot; * 60)
+    print(&quot;社区报告&quot;)
+    print(&quot;=&quot; * 60)
+    for comm in index[&quot;communities&quot;]:
+        titles = [entities[i][&quot;title&quot;] for i in comm[&quot;entity_ids&quot;]]
+        print(f&quot;\n[{comm[&#x27;title&#x27;]}] 成员: {&#x27;, &#x27;.join(titles)}&quot;)
+        print(comm[&quot;report&quot;])
+
+    focus = &quot;e_incident&quot;
+    print(&quot;\n&quot; + &quot;=&quot; * 60)
+    print(f&quot;从「{entities[focus][&#x27;title&#x27;]}」看出去的 1 跳邻居&quot;)
+    print(&quot;=&quot; * 60)
+    for rel, other in neighbors(index, focus):
+        print(f&quot;- {rel[&#x27;rel&#x27;]}: {entities[other][&#x27;title&#x27;]}  |  {rel[&#x27;description&#x27;]}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-k">
+  <p class="kicker">附录 K</p>
+  <h1>scripts/03_local_search.py</h1>
+  <p class="note">实验 3：对审批链问题做 Local Search。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 3】Local Search：从实体入口沿图扩展
+
+覆盖知识点：
+- 入口实体
+- 多跳扩展
+- 把实体、关系、原文、社区报告组装成上下文
+
+运行：python scripts/03_local_search.py
+（离线可跑）
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.index_store import load_index
+from common.retrieve import format_local_context, local_search
+
+
+QUESTION = &quot;星河差旅系统酒店查询失败后，若要切换备用供应商，应该由谁批准？&quot;
+
+
+def main() -&gt; None:
+    index = load_index()
+    result = local_search(index, QUESTION, k_entities=3, hops=2)
+    print(&quot;问题:&quot;, QUESTION)
+    print()
+    print(format_local_context(result))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-l">
+  <p class="kicker">附录 L</p>
+  <h1>scripts/04_compare_retrieve.py</h1>
+  <p class="note">实验 4：对比直接定位题、多跳题和全局题。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 4】对比向量检索和 GraphRAG 检索
+
+覆盖知识点：
+- 直接定位题：向量检索通常够用
+- 多跳题：Local Search 沿关系补全审批链
+- 全局题：Global Search 使用社区报告，而不是原文 top-k
+
+运行：python scripts/04_compare_retrieve.py
+检索对比离线可跑；若已配置 LLM，会额外生成答案。
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.index_store import load_index
+from common.llm import generate_answer, has_llm_config
+from common.retrieve import (
+    context_covers,
+    format_global_context,
+    format_local_context,
+    format_vector_hits,
+    global_search,
+    local_search,
+    vector_search,
+)
+
+
+CASES = [
+    {
+        &quot;name&quot;: &quot;直接定位题&quot;,
+        &quot;question&quot;: &quot;一线城市出差住酒店，每晚最多报多少？&quot;,
+        &quot;mode&quot;: &quot;local&quot;,
+        &quot;facts&quot;: [&quot;600&quot;],
+        &quot;vector_k&quot;: 2,
+    },
+    {
+        &quot;name&quot;: &quot;多跳题&quot;,
+        &quot;question&quot;: &quot;星河差旅系统酒店查询失败后，若要切换备用供应商，应该由谁批准？&quot;,
+        &quot;mode&quot;: &quot;local&quot;,
+        &quot;facts&quot;: [&quot;酒店查询失败&quot;, &quot;途安信息&quot;, &quot;紧急采购&quot;, &quot;赵敏&quot;],
+        &quot;vector_k&quot;: 2,
+    },
+    {
+        &quot;name&quot;: &quot;全局题&quot;,
+        &quot;question&quot;: &quot;这批内部资料主要覆盖哪些主题？&quot;,
+        &quot;mode&quot;: &quot;global&quot;,
+        &quot;facts&quot;: [&quot;组织&quot;, &quot;供应商&quot;, &quot;故障&quot;, &quot;紧急采购&quot;, &quot;住宿&quot;],
+        &quot;vector_k&quot;: 2,
+    },
+]
+
+
+def _print_coverage(title: str, text: str, facts: list[str]) -&gt; None:
+    flags = context_covers(text, facts)
+    print(f&quot;{title} 关键事实覆盖：&quot;)
+    for fact, ok in flags.items():
+        mark = &quot;有&quot; if ok else &quot;缺&quot;
+        print(f&quot;  [{mark}] {fact}&quot;)
+
+
+def run_case(index: dict, case: dict) -&gt; None:
+    q = case[&quot;question&quot;]
+    print(&quot;\n&quot; + &quot;#&quot; * 70)
+    print(f&quot;{case[&#x27;name&#x27;]}：{q}&quot;)
+    print(&quot;#&quot; * 70)
+
+    vector_hits = vector_search(index, q, k=case[&quot;vector_k&quot;])
+    vector_ctx = format_vector_hits(vector_hits)
+    print(&quot;\n--- 向量检索 top-{} ---&quot;.format(case[&quot;vector_k&quot;]))
+    print(vector_ctx)
+    _print_coverage(&quot;向量检索&quot;, vector_ctx, case[&quot;facts&quot;])
+
+    if case[&quot;mode&quot;] == &quot;global&quot;:
+        graph_result = global_search(index, q)
+        graph_ctx = format_global_context(graph_result)
+        graph_title = &quot;Global Search&quot;
+    else:
+        graph_result = local_search(index, q, k_entities=3, hops=2)
+        graph_ctx = format_local_context(graph_result)
+        graph_title = &quot;Local Search&quot;
+
+    print(f&quot;\n--- {graph_title} ---&quot;)
+    print(graph_ctx)
+    _print_coverage(graph_title, graph_ctx, case[&quot;facts&quot;])
+
+    if has_llm_config():
+        print(&quot;\n--- 基于向量上下文的生成 ---&quot;)
+        print(generate_answer(q, vector_ctx))
+        print(f&quot;\n--- 基于 {graph_title} 上下文的生成 ---&quot;)
+        print(generate_answer(q, graph_ctx))
+    else:
+        print(&quot;\n未配置 LLM，本次只对比检索上下文。&quot;)
+
+
+def main() -&gt; None:
+    index = load_index()
+    print(&quot;GraphRAG 最小对比实验&quot;)
+    print(&quot;语料：星河科技 5 篇内部资料。向量检索按文档块取 top-k。&quot;)
+    for case in CASES:
+        run_case(index, case)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-m">
+  <p class="kicker">附录 M</p>
+  <h1>scripts/run_all.py</h1>
+  <p class="note">按顺序跑完全部离线实验。</p><pre><code class="language-python">&quot;&quot;&quot;按顺序运行全部离线实验。&quot;&quot;&quot;
+from __future__ import annotations
+
+import runpy
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = [
+    &quot;01_build_index.py&quot;,
+    &quot;02_inspect_index.py&quot;,
+    &quot;03_local_search.py&quot;,
+    &quot;04_compare_retrieve.py&quot;,
+]
+
+
+def main() -&gt; int:
+    sys.path.insert(0, str(ROOT))
+    for name in SCRIPTS:
+        print(&quot;\n&quot; + &quot;#&quot; * 70)
+        print(&quot;运行&quot;, name)
+        print(&quot;#&quot; * 70)
+        runpy.run_path(str(ROOT / &quot;scripts&quot; / name), run_name=&quot;__main__&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</code></pre>
+</section>
+
+</body>
+</html>

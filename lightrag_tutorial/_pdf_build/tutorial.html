@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>LightRAG 学习教程</title>
+  <style>
+@page {
+  size: A4;
+  margin: 16mm 15mm 18mm 15mm;
+  @bottom-center {
+    content: counter(page);
+    font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+    font-size: 9pt;
+    color: #6b7280;
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: #1f2933;
+  font-family: "Microsoft YaHei", "微软雅黑", "Noto Sans SC", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.7;
+}
+.cover {
+  page-break-after: always;
+  min-height: 250mm;
+  padding: 28mm 8mm 12mm;
+  position: relative;
+}
+.cover-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: #1f4e79;
+}
+.eyebrow {
+  letter-spacing: 0.28em;
+  color: #1f4e79;
+  font-size: 11pt;
+  margin: 0 0 18mm;
+}
+.cover h1 {
+  font-size: 28pt;
+  line-height: 1.25;
+  margin: 0 0 8px;
+  color: #12263a;
+}
+.cover .subtitle {
+  font-size: 13pt;
+  color: #3d4c5c;
+  margin: 0 0 16mm;
+}
+.meta {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8mm;
+}
+.meta th, .meta td {
+  text-align: left;
+  padding: 7px 0;
+  border-bottom: 1px solid #d9e2ec;
+  vertical-align: top;
+}
+.meta th {
+  width: 28%;
+  color: #52606d;
+  font-weight: 600;
+}
+.cover-note {
+  margin-top: 16mm;
+  color: #52606d;
+  font-size: 10pt;
+}
+.toc { page-break-after: always; }
+.toc h1 { margin-top: 0; }
+.toc-row {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #edf2f7;
+  color: inherit;
+  text-decoration: none;
+}
+.toc-kicker {
+  width: 88px;
+  flex: none;
+  color: #1f4e79;
+  font-weight: 700;
+}
+.chapter { page-break-before: always; }
+.kicker {
+  color: #1f4e79;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 4px;
+}
+h1 { font-size: 18pt; line-height: 1.35; margin: 0 0 12px; color: #12263a; }
+h2 { font-size: 13.5pt; margin: 18px 0 8px; color: #1f4e79; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 14px 0 6px; color: #243b53; page-break-after: avoid; }
+p, ul, ol, blockquote, table, pre { margin: 0 0 10px; }
+ul, ol { padding-left: 1.4em; }
+li { margin: 3px 0; }
+blockquote {
+  border-left: 3px solid #1f4e79;
+  padding: 4px 12px;
+  color: #334e68;
+  background: #f5f8fb;
+}
+a { color: #1f4e79; }
+code {
+  font-family: Consolas, "Cascadia Mono", "Microsoft YaHei", monospace;
+  font-size: 9.2pt;
+  background: #f0f4f8;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+pre {
+  background: #f7f9fb;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  padding: 10px 12px;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: auto;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 8.8pt;
+  line-height: 1.55;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.2pt;
+  page-break-inside: auto;
+  table-layout: auto;
+}
+th, td {
+  border: 1px solid #d9e2ec;
+  padding: 6px 8px;
+  vertical-align: top;
+  text-align: left;
+  word-break: break-word;
+}
+th { background: #e8eef4; color: #12263a; white-space: nowrap; }
+tr { page-break-inside: avoid; }
+table.entities td:nth-child(1),
+table.entities td:nth-child(2),
+table.relations td:nth-child(1),
+table.relations td:nth-child(2) {
+  white-space: nowrap;
+  width: 1%;
+}
+.src {
+  margin-top: 3px;
+  color: #52606d;
+  font-size: 8.4pt;
+}
+hr { border: 0; border-top: 1px solid #d9e2ec; margin: 16px 0; }
+.note {
+  background: #f5f8fb;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #334e68;
+}
+</style>
+</head>
+<body>
+  <section class="cover">
+    <div class="cover-bar"></div>
+    <p class="eyebrow">A G E N T 学 习 资 料</p>
+    <h1>LightRAG 学习教程</h1>
+    <p class="subtitle">用真实 SDK 跑通建索引、查询模式、检查产物和增量更新</p>
+    <table class="meta">
+      <tr><th>来源目录</th><td>lightrag_tutorial</td></tr>
+      <tr><th>内容依据</th><td>LightRAG SDK 的索引、检索与存储方法</td></tr>
+      <tr><th>内容构成</th><td>教程索引 + 第 1–6 课 + 样例原文、索引摘要与实验代码</td></tr>
+      <tr><th>整理日期</th><td>2026-12-27</td></tr>
+    </table>
+    <p class="cover-note">本课时会真正调用 LLM 抽取实体关系，并使用 LightRAG 自己的存储与查询模式。语料继续使用虚构公司「星河科技」，方便和 GraphRAG 最小实验对照。附录 B 省略了向量字段，便于阅读表结构。</p>
+  </section>
+  <section class="toc" id="toc">
+    <h1>目录</h1>
+    <a class="toc-row" href="#readme"><span class="toc-kicker">教程索引</span><span class="toc-title">LightRAG 中文课时</span></a>
+<a class="toc-row" href="#lesson-01"><span class="toc-kicker">第 1 课</span><span class="toc-title">第 1 课：什么是 LightRAG</span></a>
+<a class="toc-row" href="#lesson-02"><span class="toc-kicker">第 2 课</span><span class="toc-title">第 2 课：安装与第一次问答</span></a>
+<a class="toc-row" href="#lesson-03"><span class="toc-kicker">第 3 课</span><span class="toc-title">第 3 课：索引产物</span></a>
+<a class="toc-row" href="#lesson-04"><span class="toc-kicker">第 4 课</span><span class="toc-title">第 4 课：查询模式</span></a>
+<a class="toc-row" href="#lesson-05"><span class="toc-kicker">第 5 课</span><span class="toc-title">第 5 课：更新、删除与存储</span></a>
+<a class="toc-row" href="#lesson-06"><span class="toc-kicker">第 6 课</span><span class="toc-title">第 6 课：练习与检查清单</span></a>
+<a class="toc-row" href="#appendix-a"><span class="toc-kicker">附录 A</span><span class="toc-title">样例原文 data/docs 与 data/extra</span></a>
+<a class="toc-row" href="#appendix-b"><span class="toc-kicker">附录 B</span><span class="toc-title">索引产物摘要（不含向量）</span></a>
+<a class="toc-row" href="#appendix-c"><span class="toc-kicker">附录 C</span><span class="toc-title">requirements.txt</span></a>
+<a class="toc-row" href="#appendix-d"><span class="toc-kicker">附录 D</span><span class="toc-title">common/paths.py</span></a>
+<a class="toc-row" href="#appendix-e"><span class="toc-kicker">附录 E</span><span class="toc-title">common/env.py</span></a>
+<a class="toc-row" href="#appendix-f"><span class="toc-kicker">附录 F</span><span class="toc-title">common/models.py</span></a>
+<a class="toc-row" href="#appendix-g"><span class="toc-kicker">附录 G</span><span class="toc-title">common/rag.py</span></a>
+<a class="toc-row" href="#appendix-h"><span class="toc-kicker">附录 H</span><span class="toc-title">scripts/01_env_check.py</span></a>
+<a class="toc-row" href="#appendix-i"><span class="toc-kicker">附录 I</span><span class="toc-title">scripts/02_build_index.py</span></a>
+<a class="toc-row" href="#appendix-j"><span class="toc-kicker">附录 J</span><span class="toc-title">scripts/03_inspect_storage.py</span></a>
+<a class="toc-row" href="#appendix-k"><span class="toc-kicker">附录 K</span><span class="toc-title">scripts/04_query_modes.py</span></a>
+<a class="toc-row" href="#appendix-l"><span class="toc-kicker">附录 L</span><span class="toc-title">scripts/05_inspect_context.py</span></a>
+<a class="toc-row" href="#appendix-m"><span class="toc-kicker">附录 M</span><span class="toc-title">scripts/06_update_and_delete.py</span></a>
+<a class="toc-row" href="#appendix-n"><span class="toc-kicker">附录 N</span><span class="toc-title">scripts/run_all.py</span></a>
+  </section>
+  
+<section class="chapter" id="readme">
+  <p class="kicker">教程索引</p>
+  <h1>LightRAG 中文课时</h1>
+  <p>本目录用真实的 LightRAG SDK，把图谱 RAG 从建索引跑到查询、检查和增量更新。语料继续使用虚构公司「星河科技」，方便和 <code>graphrag_tutorial/</code> 对照。</p>
+<p>学之前建议先完成：</p>
+<ul>
+<li><code>langchain_project/04_rag/</code>：经典 RAG 链路</li>
+<li><code>graphrag_tutorial/</code>：实体、关系、Local / Global 的最小直觉</li>
+</ul>
+<p>和 GraphRAG 最小实验的差别：那边用种子图讲方法；这里会真正调用 LLM 抽取实体关系，并使用 LightRAG 自己的存储与查询模式。</p>
+<h2>样例在讲什么</h2>
+<table>
+<thead>
+<tr>
+<th>文档</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01_组织架构.txt</code></td>
+<td>部门与人员，赵敏是采购部经理</td>
+</tr>
+<tr>
+<td><code>02_系统与供应商.txt</code></td>
+<td>星河差旅系统、云栈科技、途安信息</td>
+</tr>
+<tr>
+<td><code>03_故障记录.txt</code></td>
+<td>酒店查询失败，临时切换到途安信息，属于紧急采购</td>
+</tr>
+<tr>
+<td><code>04_采购政策.txt</code></td>
+<td>紧急采购由赵敏批准</td>
+</tr>
+<tr>
+<td><code>05_差旅报销.txt</code></td>
+<td>一线城市住宿上限 600 元</td>
+</tr>
+</tbody>
+</table>
+<p>多跳问题「酒店查询失败后切换备用供应商该由谁批准」需要把故障、供应商、紧急采购、赵敏连起来。</p>
+<h2>环境</h2>
+<ul>
+<li>Python 3.11+</li>
+<li>父目录 <code>.env</code> 中的 <code>LLM_MODEL</code> / <code>LLM_API_KEY</code> / <code>LLM_API_BASE</code>（与现有 DeepSeek 配置相同）</li>
+<li>本地 Embedding：<code>BAAI/bge-small-zh-v1.5</code>（本机 HuggingFace 缓存；也可用 <code>LIGHTRAG_EMBEDDING_PATH</code> 指定目录）</li>
+</ul>
+<p>安装：</p>
+<pre><code class="language-powershell">python -m pip install -r requirements.txt
+</code></pre>
+<p>密钥只放 <code>.env</code>，不要写进代码。</p>
+<h2>怎么运行</h2>
+<p>在 <code>lightrag_tutorial/</code> 目录下：</p>
+<pre><code class="language-text">python scripts/01_env_check.py
+python scripts/02_build_index.py
+python scripts/03_inspect_storage.py
+python scripts/04_query_modes.py
+python scripts/05_inspect_context.py
+python scripts/06_update_and_delete.py
+</code></pre>
+<p>一次跑完：</p>
+<pre><code class="language-text">python scripts/run_all.py
+</code></pre>
+<p><code>01</code> 和 <code>03</code> 不调用 LLM。<code>02</code> 会按文本块做实体关系抽取，是整套课时里最耗时、也最耗额度的一步。索引写在 <code>rag_storage/</code>，已加入 <code>.gitignore</code>。</p>
+<h2>建议顺序</h2>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>文件</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><a href="#lesson-01">01_什么是lightrag.md</a></td>
+<td>对照经典 RAG 和 GraphRAG，理解 LightRAG 补的是哪一层</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#lesson-02">02_安装与第一次问答.md</a></td>
+<td>检查环境，建索引，完成第一次问答</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#lesson-03">03_索引产物.md</a></td>
+<td>打开 <code>rag_storage/</code>，认识四类存储</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#lesson-04">04_查询模式.md</a></td>
+<td>对比 naive / local / global / mix</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="#lesson-05">05_更新删除与存储.md</a></td>
+<td>增量插入、按文档删除、生产存储怎么选</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="#lesson-06">06_练习与检查清单.md</a></td>
+<td>改语料、改问题，确认自己真的掌握</td>
+</tr>
+</tbody>
+</table>
+<p>每一课的结构相同：本课目标 → 讲解 → 动手 → 小结 → 小练习。</p>
+<h2>目录</h2>
+<ul>
+<li><code>data/docs/</code> 初始样例原文</li>
+<li><code>data/extra/</code> 增量更新用的补充文档</li>
+<li><code>common/</code> 环境、模型、LightRAG 会话</li>
+<li><code>scripts/</code> 六个实验</li>
+<li><code>rag_storage/</code> 运行实验 2 后生成</li>
+</ul>
+</section>
+
+<section class="chapter" id="lesson-01">
+  <p class="kicker">第 1 课</p>
+  <h1>第 1 课：什么是 LightRAG</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>说清楚经典 RAG、GraphRAG、LightRAG 各自检索什么。</li>
+<li>说清楚 LightRAG 的双层结构：知识图谱 + 向量。</li>
+<li>知道本课时和 <code>graphrag_tutorial/</code> 各自扮演什么角色。</li>
+</ul>
+<h2>1.1 经典 RAG 在做什么</h2>
+<p>你在 <code>langchain_project/04_rag/</code> 里已经走过这条链路：</p>
+<pre><code class="language-text">原文 → 切块 → 向量化 → 按问题取 top-k 块 → 交给模型生成
+</code></pre>
+<p>它适合「问题和某段原文语义相近」的题目。例如「一线城市住宿上限多少」，答案就写在差旅报销那一篇里。</p>
+<h2>1.2 GraphRAG 补了社区，也带来了成本</h2>
+<p>GraphRAG 会先抽出实体和关系，再做社区发现，并为每个社区写报告。这样全局题更好答，但索引贵、更新慢：新文档进来后，社区和报告往往要重算。</p>
+<p><code>graphrag_tutorial/</code> 用种子图把这条方法链演示清楚了。真实系统还要把抽取和聚类真正跑起来。</p>
+<h2>1.3 LightRAG 走中间路线</h2>
+<p>LightRAG 仍然建知识图谱，但检索时主要做两件事：</p>
+<ol>
+<li><strong>低层检索</strong>：问题指向具体对象，先找实体，再带上直接相关的属性和邻居。</li>
+<li><strong>高层检索</strong>：问题指向主题，先找关系链和跨文档概念。</li>
+</ol>
+<p>它把图谱结构和向量匹配结合起来，查询阶段不必遍历社区报告。新文档按同样流程抽取后，并入旧图即可。</p>
+<p>可以这样记：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>索引里多出来的东西</th>
+<th>查询时主要看什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>经典 RAG</td>
+<td>文本块向量</td>
+<td>相似原文</td>
+</tr>
+<tr>
+<td>GraphRAG</td>
+<td>实体图 + 社区报告</td>
+<td>邻居或社区摘要</td>
+</tr>
+<tr>
+<td>LightRAG</td>
+<td>实体图 + 实体/关系/块向量</td>
+<td>低层实体、高层关系，必要时再拼原文块</td>
+</tr>
+</tbody>
+</table>
+<h2>1.4 本课时真正会跑什么</h2>
+<p>后面的脚本会：</p>
+<ol>
+<li>用本地中文 Embedding 和当前 DeepSeek 配置创建 LightRAG。</li>
+<li>把 5 篇星河科技资料插入知识库，让 LLM 抽取实体和关系。</li>
+<li>打开 <code>rag_storage/</code>，看到 KV、向量、图谱、文档状态。</li>
+<li>用不同查询模式回答同一批问题。</li>
+</ol>
+<p>抽取结果不会像种子图那样完美。漏实体、近义未合并、关系描述太空，都是真实系统里要观察的现象。</p>
+<h2>小结</h2>
+<ul>
+<li>经典 RAG 检索相似文本块。</li>
+<li>GraphRAG 用社区报告补全局理解，更新成本高。</li>
+<li>LightRAG 用双层检索连接具体事实和宏观主题，并支持增量更新。</li>
+</ul>
+<h2>小练习</h2>
+<p>打开 <code>data/docs/</code>，不看后文代码，先自己回答：</p>
+<p>「星河差旅系统酒店查询失败后，若要切换备用供应商，应该由谁批准？」</p>
+<p>把你跳转过的文档和人物记下来。第 4 课会对照 LightRAG 是否走出了同一条链。</p>
+</section>
+
+<section class="chapter" id="lesson-02">
+  <p class="kicker">第 2 课</p>
+  <h1>第 2 课：安装与第一次问答</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>能检查 LightRAG、LLM、本地 Embedding 是否就绪。</li>
+<li>会创建 <code>LightRAG</code> 实例，并记住必须先 <code>initialize_storages()</code>。</li>
+<li>能把样例文档插入知识库，并完成一次查询。</li>
+</ul>
+<h2>2.1 安装与配置</h2>
+<pre><code class="language-powershell">python -m pip install -r requirements.txt
+</code></pre>
+<p>LLM 继续读父目录 <code>.env</code>：</p>
+<ul>
+<li><code>LLM_MODEL</code></li>
+<li><code>LLM_API_KEY</code></li>
+<li><code>LLM_API_BASE</code></li>
+</ul>
+<p>Embedding 默认用本机已缓存的 <code>BAAI/bge-small-zh-v1.5</code>。第一次入库前就要定好 Embedding；以后更换模型必须重建向量。</p>
+<h2>2.2 动手：检查环境</h2>
+<pre><code class="language-text">python scripts/01_env_check.py
+</code></pre>
+<p>确认三件事：</p>
+<ol>
+<li><code>lightrag-hku</code> 已安装</li>
+<li>LLM 显示「已配置」</li>
+<li>本地 Embedding 能试编码出 512 维向量</li>
+</ol>
+<h2>2.3 SDK 最小闭环</h2>
+<p>公共代码在 <code>common/rag.py</code>。核心顺序是：</p>
+<pre><code class="language-python">rag = LightRAG(
+    working_dir=&quot;./rag_storage&quot;,
+    embedding_func=embedding_func,
+    llm_model_func=llm_model_func,
+    addon_params={&quot;language&quot;: &quot;Chinese&quot;},
+)
+await rag.initialize_storages()
+await rag.ainsert(texts, ids=ids, file_paths=file_paths)
+answer = await rag.aquery(question, param=QueryParam(mode=&quot;mix&quot;))
+await rag.finalize_storages()
+</code></pre>
+<p>注意：</p>
+<ul>
+<li>不调用 <code>initialize_storages()</code> 会直接报错。</li>
+<li><code>ainsert</code> 会切块、抽取、合并、向量化，所以比经典 RAG 入库慢。</li>
+<li>中文语料要把 <code>language</code> 设成 <code>Chinese</code>，否则实体名和摘要可能被抽成英文。</li>
+<li>本课把 <code>entity_extract_max_gleaning</code> 设为 0，少做一轮补抽，方便教学；生产环境可再打开。</li>
+</ul>
+<h2>2.4 动手：建索引</h2>
+<pre><code class="language-text">python scripts/02_build_index.py
+</code></pre>
+<p>脚本会给每篇文档固定 ID，例如 <code>01_组织架构</code>，并写入文件名，便于后面溯源。跑完后应能看到一批图谱实体。</p>
+<p>如果 <code>rag_storage/</code> 已经存在，脚本会复用旧索引。要重来，先删掉这个目录。</p>
+<h2>小结</h2>
+<ul>
+<li>LightRAG 的入口是异步 SDK：初始化、插入、查询、收尾。</li>
+<li>索引阶段的主要成本是「每个文本块至少一次 LLM 抽取」。</li>
+<li>中文场景要同时准备：中文 Embedding、中文摘要语言、能稳定做结构化抽取的 LLM。</li>
+</ul>
+<h2>小练习</h2>
+<p>把 <code>common/rag.py</code> 里的 <code>chunk_token_size</code> 改成 200，删掉 <code>rag_storage/</code> 后重建索引。观察文本块变多以后，抽取调用是不是也变多了。做完改回 800。</p>
+</section>
+
+<section class="chapter" id="lesson-03">
+  <p class="kicker">第 3 课</p>
+  <h1>第 3 课：索引产物</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>能把 LightRAG 的四类存储对上号。</li>
+<li>会在 <code>rag_storage/</code> 里找到原文、文本块、实体、关系和图谱文件。</li>
+<li>知道默认本地存储只适合教学和小规模试验。</li>
+</ul>
+<h2>3.1 四类存储</h2>
+<p>LightRAG 不是只维护一个向量库：</p>
+<table>
+<thead>
+<tr>
+<th>存储</th>
+<th>作用</th>
+<th>本课默认实现</th>
+<th>典型文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KV</td>
+<td>原文、文本块、LLM 缓存</td>
+<td><code>JsonKVStorage</code></td>
+<td><code>kv_store_*.json</code></td>
+</tr>
+<tr>
+<td>Vector</td>
+<td>块 / 实体 / 关系向量</td>
+<td><code>NanoVectorDBStorage</code></td>
+<td><code>vdb_*.json</code></td>
+</tr>
+<tr>
+<td>Graph</td>
+<td>实体关系图</td>
+<td><code>NetworkXStorage</code></td>
+<td><code>graph_chunk_entity_relation.graphml</code></td>
+</tr>
+<tr>
+<td>Doc Status</td>
+<td>文档处理状态</td>
+<td><code>JsonDocStatusStorage</code></td>
+<td><code>kv_store_doc_status.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>默认实现把数据放进进程内存，再落到 <code>working_dir</code>。容量受内存限制，所以官方明确说它们适合测试和评估，生产应换 PostgreSQL 等后端。</p>
+<h2>3.2 动手：检查落盘文件</h2>
+<p>先确保实验 2 已经跑过，然后：</p>
+<pre><code class="language-text">python scripts/03_inspect_storage.py
+</code></pre>
+<p>建议按这个顺序看：</p>
+<ol>
+<li><code>kv_store_full_docs.json</code>：5 篇原文是否都在</li>
+<li><code>kv_store_text_chunks.json</code>：每篇文档被切成了哪些块</li>
+<li><code>kv_store_full_entities.json</code> / <code>kv_store_full_relations.json</code>：抽出了哪些点和边</li>
+<li><code>graph_chunk_entity_relation.graphml</code>：节点和边能不能对上「赵敏」「紧急采购」「途安信息」</li>
+<li><code>kv_store_doc_status.json</code>：文档是否都是处理完成</li>
+</ol>
+<p>抽取质量取决于模型。如果图谱里没有「赵敏」或「紧急采购」，后面的多跳题就会不稳。这时先回头看原文是否被完整插入，再考虑换更强的抽取模型，或把 <code>entity_extract_max_gleaning</code> 调回 1。</p>
+<h2>3.3 索引阶段实际发生了什么</h2>
+<pre><code class="language-text">文档
+  → 切成文本块
+  → LLM 抽出实体和关系
+  → 同名实体、同一实体对合并
+  → 为实体和关系写描述
+  → 文本块、实体、关系分别向量化
+  → 写入四类存储
+</code></pre>
+<p><code>file_paths</code> 会跟着实体和关系保存。后面回答问题时，才能说依据来自哪一篇。</p>
+<h2>小结</h2>
+<ul>
+<li>先看存储文件，再谈查询模式，图谱 RAG 会具体很多。</li>
+<li>实体负责当入口，关系负责跳转，文本块负责提供原文依据。</li>
+<li>默认 JSON / NanoVectorDB / NetworkX 是教学配置。</li>
+</ul>
+<h2>小练习</h2>
+<p>打开 <code>graph_chunk_entity_relation.graphml</code>，找出「赵敏」是否连到「紧急采购」或「采购部」。如果没有这条边，把你看到的邻近节点记下来，第 4 课对照检索结果。</p>
+</section>
+
+<section class="chapter" id="lesson-04">
+  <p class="kicker">第 4 课</p>
+  <h1>第 4 课：查询模式</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>能根据问题类型选择 <code>naive</code> / <code>local</code> / <code>global</code> / <code>mix</code>。</li>
+<li>会用 <code>aquery_data</code> 只看检索结果，不急着生成答案。</li>
+<li>能解释低层关键词和高层关键词分别服务哪一层检索。</li>
+</ul>
+<h2>4.1 六种模式里先掌握五种</h2>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>检索内容</th>
+<th>适合什么问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>local</code></td>
+<td>具体实体及其局部上下文</td>
+<td>事实问答、对象细节</td>
+</tr>
+<tr>
+<td><code>global</code></td>
+<td>宏观主题与关系链</td>
+<td>综述、跨文档归纳</td>
+</tr>
+<tr>
+<td><code>hybrid</code></td>
+<td>local + global</td>
+<td>既要细节又要全局</td>
+</tr>
+<tr>
+<td><code>naive</code></td>
+<td>只检索原文块</td>
+<td>对照经典 RAG</td>
+</tr>
+<tr>
+<td><code>mix</code></td>
+<td>local + global + naive，默认模式</td>
+<td>日常首选</td>
+</tr>
+</tbody>
+</table>
+<p>还有一个 <code>bypass</code>：跳过检索，直接问模型。调试生成时才用。</p>
+<p>查询时通常先让关键词模型抽出两类词：</p>
+<ul>
+<li><strong>low-level keywords</strong>：具体人名、系统名、故障名</li>
+<li><strong>high-level keywords</strong>：审批、供应商切换、报销制度这类主题</li>
+</ul>
+<p>然后用向量匹配实体或关系，再收集一跳邻居和对应原文块。</p>
+<h2>4.2 动手：对比三种问题</h2>
+<pre><code class="language-text">python scripts/04_query_modes.py
+</code></pre>
+<p>脚本会用 <code>aquery_data</code> 打印每种模式拿回的关键词、实体、关系和文本块，最后再用 <code>mix</code> 生成多跳题答案。</p>
+<p>预期：</p>
+<table>
+<thead>
+<tr>
+<th>问题类型</th>
+<th>例子</th>
+<th>预期</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接定位</td>
+<td>一线城市住宿上限</td>
+<td><code>naive</code> 通常就能拿到 600</td>
+</tr>
+<tr>
+<td>多跳</td>
+<td>故障后切换供应商由谁批准</td>
+<td><code>local</code> / <code>mix</code> 应补上紧急采购和赵敏</td>
+</tr>
+<tr>
+<td>全局</td>
+<td>这批资料有哪些主题</td>
+<td><code>global</code> / <code>mix</code> 应覆盖组织、供应商、故障、制度</td>
+</tr>
+</tbody>
+</table>
+<p>本课只有 5 篇短文，<code>chunk_top_k=4</code> 时，<code>naive</code> 也可能把采购政策那一块取回来。这时不要只看「有没有拿到原文」，还要看图谱有没有把「紧急采购 → 赵敏」组织成可直接推理的上下文。语料变大以后，只靠加大 k 会越来越贵。</p>
+<p>真实抽取不会每次都完美。如果多跳题没命中赵敏，先看第 3 课的图谱里有没有这条链，再判断是检索模式问题，还是索引阶段就没抽出来。</p>
+<h2>4.3 动手：把上下文拆开看</h2>
+<pre><code class="language-text">python scripts/05_inspect_context.py
+</code></pre>
+<p>这一课专门盯多跳题：</p>
+<ol>
+<li><code>naive</code> 拿回了哪些原文</li>
+<li><code>local</code> 命中了哪些实体和关系</li>
+<li><code>mix</code> 在 <code>only_need_context=True</code> 时，到底把什么交给了模型</li>
+</ol>
+<p><code>only_need_context</code> 很适合排错：先确认检索对不对，再看生成好不好。</p>
+<h2>4.4 常用 QueryParam</h2>
+<ul>
+<li><code>top_k</code>：实体或关系召回数量</li>
+<li><code>chunk_top_k</code>：原文块召回数量</li>
+<li><code>max_entity_tokens</code> / <code>max_relation_tokens</code> / <code>max_total_tokens</code>：上下文预算</li>
+<li><code>enable_rerank</code>：对文本块重排。本课默认关闭，因为还没配 Reranker</li>
+<li><code>conversation_history</code>：多轮对话，只影响生成，不参与检索</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li><code>naive</code> 用来对照经典 RAG。</li>
+<li><code>local</code> 解决具体对象，<code>global</code> 解决主题归纳。</li>
+<li><code>mix</code> 是默认模式，因为它同时保留图谱上下文和原文块。</li>
+<li>先看检索，再看生成。</li>
+</ul>
+<h2>小练习</h2>
+<p>把 <code>04_query_modes.py</code> 里多跳题改成「李雷能不能自行决定切换供应商？」。先看 <code>local</code> 有没有同时拿到李雷、紧急采购和赵敏，再看 <code>mix</code> 的最终答案有没有把「不能只由系统负责人决定」说清楚。</p>
+</section>
+
+<section class="chapter" id="lesson-05">
+  <p class="kicker">第 5 课</p>
+  <h1>第 5 课：更新、删除与存储</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>会增量插入一篇新文档，并确认图谱被合并进去。</li>
+<li>会按文档 ID 删除，并观察受影响实体是否被重建。</li>
+<li>知道教学存储和生产存储该怎么选。</li>
+</ul>
+<h2>5.1 为什么 LightRAG 强调增量更新</h2>
+<p>GraphRAG 的社区结构依赖全局图。新文档进来后，社区和报告往往要重算。</p>
+<p>LightRAG 没有社区报告这一层。新文档走同一套抽取流程，得到新的节点和边，再与旧图合并：</p>
+<ul>
+<li>同名实体合成一个节点，描述再摘要</li>
+<li>同一实体对合成一条边</li>
+<li>只有变化过的画像需要重新向量化</li>
+</ul>
+<p>所以知识库可以跟着业务文档一起长，而不必每次全量重建。</p>
+<h2>5.2 动手：插入补充文档再删除</h2>
+<pre><code class="language-text">python scripts/06_update_and_delete.py
+</code></pre>
+<p>补充文档在 <code>data/extra/06_法务会签.txt</code>，里面新增人物「周琪」。脚本会：</p>
+<ol>
+<li>插入前检查图谱里有没有周琪</li>
+<li>增量插入后查询「合同变更需要谁会签？」</li>
+<li>按文档 ID <code>06_法务会签</code> 删除</li>
+<li>再检查周琪是否还在</li>
+</ol>
+<p>这次实测里，插入后实体从 33 个变成 36 个，查询能答出「周琪」；删除后实体回到 33 个，「周琪」从图谱消失。若模型把她和别的实体错误合并，结果可能不同，这本身也值得记录。</p>
+<p>删除不是简单抹掉一行原文。LightRAG 会处理该文档贡献过的文本块、实体和关系；仍被其他文档引用的实体会留下来，并尽量用剩余证据重建描述。</p>
+<h2>5.3 生产环境怎么换存储</h2>
+<p>本课默认：</p>
+<ul>
+<li>KV：JSON 文件</li>
+<li>Vector：NanoVectorDB</li>
+<li>Graph：NetworkX</li>
+<li>Doc Status：JSON 文件</li>
+</ul>
+<p>数据一大，这套默认配置会先撞上内存上限。生产上常见两种做法：</p>
+<ol>
+<li><strong>PostgreSQL 一库多用</strong>：KV、向量、图、文档状态都可以放进去。</li>
+<li><strong>专用库拆开</strong>：向量用 Milvus / Qdrant，图用 Neo4j / Memgraph。</li>
+</ol>
+<p>换存储时，<code>working_dir</code> 仍要保留，因为里面还有配置锚点和部分本地状态。业务集成更推荐 LightRAG Server 的 REST API；本课用 SDK，是为了把内部对象看清楚。</p>
+<h2>5.4 上线前还要记住的几件事</h2>
+<ul>
+<li>Embedding 模型入库后不要随便换；真要换，用官方 <code>lightrag-rebuild-vdb</code>，不要直接删掉整个工作目录。</li>
+<li>Server 默认监听 <code>0.0.0.0</code> 且认证关闭，放到共享网络前先设 <code>HOST=127.0.0.1</code>，或配置 <code>LIGHTRAG_API_KEY</code>。</li>
+<li>抽取、关键词、问答可以配不同模型：抽取和关键词求快，问答求强。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>增量插入是 LightRAG 相对 GraphRAG 的主要工程优势之一。</li>
+<li>删除文档后，图谱要按剩余证据重建，而不是只删文件名。</li>
+<li>默认本地存储用来学习；上生产先换可持久化、可扩展的后端。</li>
+</ul>
+<h2>小练习</h2>
+<p>再写一篇只补充「差旅产品部的成本中心编号是 CC-TRAVEL」的短文，插入后查询这个编号，然后删除该文档。确认编号对应的实体是否按你的预期出现和消失。</p>
+</section>
+
+<section class="chapter" id="lesson-06">
+  <p class="kicker">第 6 课</p>
+  <h1>第 6 课：练习与检查清单</h1>
+  <h2>练习 1：补一条审批链</h2>
+<p>假设紧急采购在赵敏批准后，还要通知财务部的陈晨备案。</p>
+<ol>
+<li>在 <code>data/docs/04_采购政策.txt</code> 补上这句话。</li>
+<li>删除 <code>rag_storage/</code>，重新运行 <code>python scripts/02_build_index.py</code>。</li>
+<li>运行 <code>python scripts/03_inspect_storage.py</code> 和 <code>python scripts/05_inspect_context.py</code>。</li>
+</ol>
+<p>完成标准：图谱或检索上下文里能看到陈晨，并且你能说明她是被哪一篇文档带进来的。</p>
+<h2>练习 2：自己提一个多跳问题</h2>
+<p>再写一个必须跨至少 3 篇文档才能回答的问题。分别用 <code>naive</code> 和 <code>mix</code> 跑 <code>aquery_data</code>。</p>
+<p>完成标准：你能指出 <code>naive</code> 缺了哪一个关键事实，以及 <code>mix</code> 是靠哪个实体或哪条关系补上的。</p>
+<h2>练习 3：对照 GraphRAG 最小实验</h2>
+<p>打开 <code>graphrag_tutorial/</code>，用同一道审批链问题，比较：</p>
+<ul>
+<li>种子图 Local Search 的扩展路径</li>
+<li>LightRAG <code>local</code> / <code>mix</code> 实际抽到的实体和关系</li>
+</ul>
+<p>完成标准：你能说出两者相同的地方，以及 LightRAG 因为真实抽取而多出来的噪声或遗漏。</p>
+<h2>掌握检查清单</h2>
+<ul>
+<li>☐ 能说明经典 RAG、GraphRAG、LightRAG 的检索单元有何不同</li>
+<li>☐ 能口述 LightRAG 从文档到图谱再到答案的完整链路</li>
+<li>☐ 能指出 <code>rag_storage/</code> 里 KV、向量、图谱、文档状态分别是哪些文件</li>
+<li>☐ 能根据问题类型选择 <code>naive</code> / <code>local</code> / <code>global</code> / <code>mix</code></li>
+<li>☐ 能从「酒店查询失败」走到「赵敏」，并说出中间经过哪些事实</li>
+<li>☐ 会用 <code>aquery_data</code> 或 <code>only_need_context</code> 判断失败出在检索还是生成</li>
+<li>☐ 会做一次增量插入和按文档删除</li>
+<li>☐ 知道默认本地存储不能直接当生产方案</li>
+<li>☐ 知道 Embedding 模型入库后不能随意更换</li>
+<li>☐ 知道中文场景要设置摘要语言，并准备可用的中文 Embedding</li>
+</ul>
+<h2>下一步</h2>
+<p>课时跑通后，可以继续：</p>
+<ol>
+<li>阅读 LightRAG 论文第 3 节，对照本课的索引和检索输出。</li>
+<li>阅读官方 <code>docs/ProgramingWithCore.md</code> 和 <code>docs/LightRAG-API-Server.md</code>。</li>
+<li>把 <code>mix</code> 查询收成一个检索工具，接到你已有的 RAG Agent 上。</li>
+<li>若要做成服务，再安装 <code>lightrag-hku[api]</code>，用 <code>lightrag-server</code> 打开 WebUI。</li>
+</ol>
+</section>
+
+<section class="chapter" id="appendix-a">
+  <p class="kicker">附录 A</p>
+  <h1>样例原文 data/docs 与 data/extra</h1>
+  <p class="note">前 5 篇是初始语料，人名、系统、供应商、故障和审批规则分散在不同文件里。第 6 篇只在增量更新实验中插入，用来观察新实体如何并入旧图。</p>
+<h2>data/docs/01_组织架构.txt</h2>
+<pre><code class="language-text">星河科技组织架构（内部资料）
+
+星河科技设有差旅产品部、采购部和财务部。
+
+王芳是差旅产品部经理，负责差旅产品线的人员与优先级安排。
+李雷是差旅产品部工程师，向王芳汇报，日常负责星河差旅系统的稳定性。
+赵敏是采购部经理，负责供应商准入、合同事务。
+陈晨是财务部审核专员，负责差旅报销单据复核。
+</code></pre>
+<h2>data/docs/02_系统与供应商.txt</h2>
+<pre><code class="language-text">星河差旅系统与供应商
+
+星河差旅系统面向员工提供出差申请、酒店查询和行程同步。
+酒店库存接口目前由云栈科技提供，合同编号 HT-2024-09，到期日为 2026-12-31。
+采购部已完成途安信息的备用评估，途安信息可作为酒店库存接口的切换对象。
+系统负责人是李雷。接口异常时，李雷负责技术切换；供应商切换本身要走采购流程。
+</code></pre>
+<h2>data/docs/03_故障记录.txt</h2>
+<pre><code class="language-text">故障记录 INC-2026-1220
+
+2026-12-20，星河差旅系统出现酒店查询失败，员工无法检索一线城市的酒店库存。
+排查结论：云栈科技接口证书过期，导致库存查询全部超时。
+临时方案：将酒店库存查询切换到备用供应商途安信息。
+注意：切换供应商属于紧急采购，不能只由系统负责人自行决定。
+</code></pre>
+<h2>data/docs/04_采购政策.txt</h2>
+<pre><code class="language-text">采购与供应商政策
+
+1. 常规采购：金额低于 2 万元由需求部门经理提出，采购部备案。
+2. 紧急采购：生产或核心系统中断时，允许先启用备用供应商，但必须由采购部经理批准。
+3. 合同变更：供应商合同主体或接口范围变更，需法务会签。
+4. 赵敏作为采购部经理，是紧急采购的批准人。
+</code></pre>
+<h2>data/docs/05_差旅报销.txt</h2>
+<pre><code class="language-text">差旅报销政策
+
+1. 一线城市住宿每晚上限 600 元，其他城市上限 400 元。
+2. 餐饮补助标准为早餐 30、午餐 50、晚餐 50（单位：元）。
+3. 差旅结束后 7 个工作日内提交发票与行程单。
+4. 陈晨负责复核报销单据是否符合上述标准。
+</code></pre>
+<h2>data/extra/06_法务会签.txt</h2>
+<pre><code class="language-text">法务会签补充说明
+
+合同变更必须由法务专员周琪会签后才能生效。
+周琪不负责紧急采购批准，紧急采购仍由采购部经理赵敏批准。
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-b">
+  <p class="kicker">附录 B</p>
+  <h1>索引产物摘要（不含向量）</h1>
+  <p class="note">下面是本机一次真实抽取后的索引摘要。向量字段和 LLM 缓存正文已省略，只保留教学需要对照的表结构。抽取结果会随模型变化，这里记录的是整理 PDF 时 rag_storage/ 中的内容。</p>
+<h2>落盘文件</h2>
+<table><thead><tr><th>文件</th><th>大小</th><th>作用</th></tr></thead><tbody>
+<tr><td>config_storage_anchor.json</td><td>177 B</td><td>存储锚点</td></tr>
+<tr><td>graph_chunk_entity_relation.graphml</td><td>28.3 KB</td><td>Graph：实体关系图</td></tr>
+<tr><td>kv_store_doc_status.json</td><td>6.6 KB</td><td>Doc Status：文档处理状态</td></tr>
+<tr><td>kv_store_entity_chunks.json</td><td>6.8 KB</td><td>KV：实体对应的文本块</td></tr>
+<tr><td>kv_store_full_docs.json</td><td>4.3 KB</td><td>KV：原文</td></tr>
+<tr><td>kv_store_full_entities.json</td><td>1.8 KB</td><td>KV：每篇文档抽出的实体名</td></tr>
+<tr><td>kv_store_full_relations.json</td><td>3.6 KB</td><td>KV：每篇文档抽出的关系对</td></tr>
+<tr><td>kv_store_llm_response_cache.json</td><td>74.9 KB</td><td>KV：抽取与问答缓存</td></tr>
+<tr><td>kv_store_relation_chunks.json</td><td>8.9 KB</td><td>KV：关系对应的文本块</td></tr>
+<tr><td>kv_store_text_chunks.json</td><td>3.8 KB</td><td>KV：文本块</td></tr>
+<tr><td>kv_workspace_config.json</td><td>1.9 KB</td><td>工作区配置</td></tr>
+<tr><td>vdb_chunks.json</td><td>23.0 KB</td><td>Vector：文本块向量</td></tr>
+<tr><td>vdb_entities.json</td><td>144.1 KB</td><td>Vector：实体向量</td></tr>
+<tr><td>vdb_relationships.json</td><td>166.2 KB</td><td>Vector：关系向量</td></tr>
+</tbody></table>
+<h2>规模</h2>
+<table><thead><tr><th>对象</th><th>数量</th></tr></thead><tbody>
+<tr><td>原文</td><td>5</td></tr>
+<tr><td>文本块</td><td>5</td></tr>
+<tr><td>图谱节点</td><td>33</td></tr>
+<tr><td>图谱边</td><td>38</td></tr>
+</tbody></table>
+<h2>文档状态</h2>
+<table><thead><tr><th>文档 ID</th><th>状态</th><th>块数</th><th>文件</th></tr></thead><tbody>
+<tr><td>03_故障记录</td><td>processed</td><td>1</td><td>03_故障记录.txt</td></tr>
+<tr><td>01_组织架构</td><td>processed</td><td>1</td><td>01_组织架构.txt</td></tr>
+<tr><td>04_采购政策</td><td>processed</td><td>1</td><td>04_采购政策.txt</td></tr>
+<tr><td>05_差旅报销</td><td>processed</td><td>1</td><td>05_差旅报销.txt</td></tr>
+<tr><td>02_系统与供应商</td><td>processed</td><td>1</td><td>02_系统与供应商.txt</td></tr>
+</tbody></table>
+<h2>实体</h2>
+<table class="entities"><thead><tr><th>名称</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td>星河科技</td><td>organization</td><td>一家设有差旅产品部、采购部和财务部的科技公司。<div class="src">来源：01_组织架构.txt</div></td></tr>
+<tr><td>差旅产品部</td><td>organization</td><td>星河科技下属部门，负责差旅产品线的人员与优先级安排。<div class="src">来源：01_组织架构.txt</div></td></tr>
+<tr><td>采购部</td><td>organization</td><td>星河科技下属部门，负责供应商准入与合同事务。；负责供应商切换采购流程的部门，已完成对途安信息的备用评估。；负责采购备案及采购管理的部门。<div class="src">来源：01_组织架构.txt、02_系统与供应商.txt、04_采购政策.txt</div></td></tr>
+<tr><td>财务部</td><td>organization</td><td>星河科技下属部门，负责差旅报销单据复核。<div class="src">来源：01_组织架构.txt</div></td></tr>
+<tr><td>王芳</td><td>person</td><td>差旅产品部经理，负责差旅产品线的人员与优先级安排。<div class="src">来源：01_组织架构.txt</div></td></tr>
+<tr><td>李雷</td><td>person</td><td>差旅产品部工程师，向王芳汇报，日常负责星河差旅系统的稳定性。；星河差旅系统的系统负责人，接口异常时负责技术切换。<div class="src">来源：01_组织架构.txt、02_系统与供应商.txt</div></td></tr>
+<tr><td>赵敏</td><td>person</td><td>采购部经理，负责供应商准入和合同事务。；采购部经理，是紧急采购的批准人。<div class="src">来源：01_组织架构.txt、04_采购政策.txt</div></td></tr>
+<tr><td>陈晨</td><td>person</td><td>财务部审核专员，负责差旅报销单据复核。；负责复核报销单据是否符合差旅报销政策标准的负责人。<div class="src">来源：01_组织架构.txt、05_差旅报销.txt</div></td></tr>
+<tr><td>星河差旅系统</td><td>artifact</td><td>由李雷日常负责稳定性的差旅系统。；面向员工提供出差申请、酒店查询和行程同步功能的差旅系统。；2026年12月20日出现酒店查询失败，员工无法检索一线城市酒店库存的系统。<div class="src">来源：01_组织架构.txt、02_系统与供应商.txt、03_故障记录.txt</div></td></tr>
+<tr><td>云栈科技</td><td>organization</td><td>当前为星河差旅系统提供酒店库存接口的供应商。；提供酒店库存查询接口的供应商，其接口证书过期导致查询全部超时。<div class="src">来源：02_系统与供应商.txt、03_故障记录.txt</div></td></tr>
+<tr><td>途安信息</td><td>organization</td><td>已被采购部完成备用评估，可作为酒店库存接口的切换对象。；备用供应商，用于临时切换酒店库存查询。<div class="src">来源：02_系统与供应商.txt、03_故障记录.txt</div></td></tr>
+<tr><td>酒店库存接口</td><td>artifact</td><td>由云栈科技提供的接口，用于酒店库存查询，合同编号HT-2024-09。<div class="src">来源：02_系统与供应商.txt</div></td></tr>
+<tr><td>HT-2024-09</td><td>other</td><td>云栈科技与星河差旅系统之间酒店库存接口合作的合同编号。<div class="src">来源：02_系统与供应商.txt</div></td></tr>
+<tr><td>采购流程</td><td>method</td><td>供应商切换必须遵循的采购流程。<div class="src">来源：02_系统与供应商.txt</div></td></tr>
+<tr><td>INC-2026-1220</td><td>event</td><td>2026年12月20日发生的故障记录，涉及酒店查询失败问题。<div class="src">来源：03_故障记录.txt</div></td></tr>
+<tr><td>酒店库存查询</td><td>concept</td><td>查询酒店库存的功能，因云栈科技接口证书过期而全部超时。<div class="src">来源：03_故障记录.txt</div></td></tr>
+<tr><td>紧急采购</td><td>method</td><td>切换供应商所涉及的紧急采购流程，不能只由系统负责人自行决定。；生产或核心系统中断时允许先启用备用供应商的采购流程，须由采购部经理批准。<div class="src">来源：03_故障记录.txt、04_采购政策.txt</div></td></tr>
+<tr><td>系统负责人</td><td>person</td><td>不能自行决定切换供应商的人。<div class="src">来源：03_故障记录.txt</div></td></tr>
+<tr><td>供应商切换</td><td>UNKNOWN</td><td>供应商切换本身需要走采购流程。<div class="src">来源：02_系统与供应商.txt</div></td></tr>
+<tr><td>差旅报销政策</td><td>concept</td><td>公司关于差旅费用报销的政策文件，规定了住宿标准、餐饮补助标准、报销单据提交期限以及复核负责人。<div class="src">来源：05_差旅报销.txt</div></td></tr>
+<tr><td>一线城市</td><td>location</td><td>住宿费用上限为每晚上限600元的城市类别。<div class="src">来源：05_差旅报销.txt</div></td></tr>
+<tr><td>其他城市</td><td>location</td><td>住宿费用上限为每晚400元的城市类别。<div class="src">来源：05_差旅报销.txt</div></td></tr>
+<tr><td>住宿</td><td>concept</td><td>差旅期间产生的一项费用，按城市类别设定每晚上限。<div class="src">来源：05_差旅报销.txt</div></td></tr>
+<tr><td>餐饮补助</td><td>概念</td><td>差旅餐饮补助，早餐30元、午餐50元、晚餐50元。<div class="src">来源：05_差旅报销.txt</div></td></tr>
+<tr><td>发票</td><td>artifact</td><td>差旅结束后需提交的报销凭证之一。<div class="src">来源：05_差旅报销.txt</div></td></tr>
+<tr><td>行程单</td><td>artifact</td><td>差旅结束后需提交的报销凭证之一。<div class="src">来源：05_差旅报销.txt</div></td></tr>
+<tr><td>采购与供应商政策</td><td>content</td><td>关于采购流程与供应商管理的内部政策，涵盖常规采购、紧急采购和合同变更等规定。<div class="src">来源：04_采购政策.txt</div></td></tr>
+<tr><td>常规采购</td><td>method</td><td>金额低于2万元的采购流程，由需求部门经理提出，采购部备案。<div class="src">来源：04_采购政策.txt</div></td></tr>
+<tr><td>合同变更</td><td>method</td><td>供应商合同主体或接口范围发生变更时须经法务会签的流程。<div class="src">来源：04_采购政策.txt</div></td></tr>
+<tr><td>需求部门经理</td><td>person</td><td>在常规采购中提出金额低于2万元采购申请的负责人。<div class="src">来源：04_采购政策.txt</div></td></tr>
+<tr><td>采购部经理</td><td>person</td><td>紧急采购的批准人，赵敏担任此职务。<div class="src">来源：04_采购政策.txt</div></td></tr>
+<tr><td>备用供应商</td><td>organization</td><td>生产或核心系统中断时可先行启用的供应商。<div class="src">来源：04_采购政策.txt</div></td></tr>
+<tr><td>法务</td><td>organization</td><td>在供应商合同主体或接口范围变更时负责会签的部门。<div class="src">来源：04_采购政策.txt</div></td></tr>
+</tbody></table>
+<h2>关系</h2>
+<table class="relations"><thead><tr><th>起点</th><th>终点</th><th>说明</th></tr></thead><tbody>
+<tr><td>星河科技</td><td>差旅产品部</td><td>星河科技设有差旅产品部。</td></tr>
+<tr><td>星河科技</td><td>采购部</td><td>星河科技设有采购部。</td></tr>
+<tr><td>星河科技</td><td>财务部</td><td>星河科技设有财务部。</td></tr>
+<tr><td>差旅产品部</td><td>王芳</td><td>王芳是差旅产品部经理，负责该部门差旅产品线的人员与优先级安排。</td></tr>
+<tr><td>差旅产品部</td><td>李雷</td><td>李雷是差旅产品部工程师。</td></tr>
+<tr><td>采购部</td><td>赵敏</td><td>赵敏是采购部经理，负责供应商准入与合同事务。</td></tr>
+<tr><td>采购部</td><td>途安信息</td><td>采购部已完成对途安信息的备用评估。</td></tr>
+<tr><td>采购部</td><td>常规采购</td><td>常规采购需在采购部备案。</td></tr>
+<tr><td>财务部</td><td>陈晨</td><td>陈晨是财务部审核专员，负责差旅报销单据复核。</td></tr>
+<tr><td>王芳</td><td>李雷</td><td>李雷向王芳汇报工作。</td></tr>
+<tr><td>李雷</td><td>星河差旅系统</td><td>李雷日常负责星河差旅系统的稳定性。；李雷是星河差旅系统的系统负责人。</td></tr>
+<tr><td>李雷</td><td>酒店库存接口</td><td>接口异常时由李雷负责技术切换。</td></tr>
+<tr><td>赵敏</td><td>采购部经理</td><td>赵敏担任采购部经理一职。</td></tr>
+<tr><td>赵敏</td><td>紧急采购</td><td>赵敏作为采购部经理是紧急采购的批准人。</td></tr>
+<tr><td>陈晨</td><td>差旅报销政策</td><td>陈晨负责复核报销单据是否符合差旅报销政策标准。</td></tr>
+<tr><td>星河差旅系统</td><td>云栈科技</td><td>云栈科技为星河差旅系统提供酒店库存接口。；星河差旅系统使用云栈科技提供的酒店库存查询接口。</td></tr>
+<tr><td>星河差旅系统</td><td>酒店库存接口</td><td>星河差旅系统的酒店库存接口目前由云栈科技提供。</td></tr>
+<tr><td>星河差旅系统</td><td>INC-2026-1220</td><td>2026年12月20日星河差旅系统出现酒店查询失败，对应故障记录INC-2026-1220。</td></tr>
+<tr><td>星河差旅系统</td><td>途安信息</td><td>临时将星河差旅系统的酒店库存查询切换到途安信息。</td></tr>
+<tr><td>云栈科技</td><td>HT-2024-09</td><td>云栈科技的酒店库存接口合作对应合同编号为HT-2024-09。</td></tr>
+<tr><td>云栈科技</td><td>酒店库存查询</td><td>云栈科技接口证书过期，导致库存查询全部超时。</td></tr>
+<tr><td>途安信息</td><td>酒店库存接口</td><td>途安信息可作为酒店库存接口的切换对象。</td></tr>
+<tr><td>途安信息</td><td>酒店库存查询</td><td>途安信息作为酒店库存查询的备用供应商。</td></tr>
+<tr><td>途安信息</td><td>紧急采购</td><td>将酒店库存查询切换到途安信息的临时方案属于紧急采购。</td></tr>
+<tr><td>采购流程</td><td>供应商切换</td><td>供应商切换本身需要走采购流程。</td></tr>
+<tr><td>紧急采购</td><td>系统负责人</td><td>切换供应商属于紧急采购，不能只由系统负责人自行决定。</td></tr>
+<tr><td>紧急采购</td><td>采购与供应商政策</td><td>采购与供应商政策规定了紧急采购的流程。</td></tr>
+<tr><td>紧急采购</td><td>备用供应商</td><td>紧急采购中允许先启用备用供应商。</td></tr>
+<tr><td>紧急采购</td><td>采购部经理</td><td>紧急采购必须由采购部经理批准。</td></tr>
+<tr><td>差旅报销政策</td><td>一线城市</td><td>差旅报销政策规定一线城市住宿每晚上限为600元。</td></tr>
+<tr><td>差旅报销政策</td><td>其他城市</td><td>差旅报销政策规定其他城市住宿每晚上限为400元。</td></tr>
+<tr><td>差旅报销政策</td><td>餐饮补助</td><td>差旅报销政策规定餐饮补助标准为早餐30元、午餐50元、晚餐50元。</td></tr>
+<tr><td>差旅报销政策</td><td>发票</td><td>差旅报销政策要求差旅结束后7个工作日内提交发票。</td></tr>
+<tr><td>差旅报销政策</td><td>行程单</td><td>差旅报销政策要求差旅结束后7个工作日内提交行程单。</td></tr>
+<tr><td>采购与供应商政策</td><td>常规采购</td><td>采购与供应商政策规定了常规采购的流程。</td></tr>
+<tr><td>采购与供应商政策</td><td>合同变更</td><td>采购与供应商政策规定了合同变更的要求。</td></tr>
+<tr><td>常规采购</td><td>需求部门经理</td><td>常规采购由需求部门经理提出。</td></tr>
+<tr><td>合同变更</td><td>法务</td><td>供应商合同主体或接口范围变更需法务会签。</td></tr>
+</tbody></table>
+<p class="note">多跳题「酒店查询失败后切换备用供应商该由谁批准」依赖这条链：故障记录连到途安信息与紧急采购，紧急采购再连到赵敏。附录里可以看到「赵敏 → 紧急采购」这条边已经抽出。</p>
+</section>
+
+<section class="chapter" id="appendix-c">
+  <p class="kicker">附录 C</p>
+  <h1>requirements.txt</h1>
+  <p class="note">本课依赖。LLM 走父目录 .env 的 OpenAI 兼容接口，Embedding 使用本机缓存的中文模型。</p><pre><code class="language-text"># LightRAG 教学课时依赖。本机已安装时可跳过。
+lightrag-hku==1.5.8
+openai&gt;=2.0.0,&lt;4
+python-dotenv&gt;=1.2.0
+numpy&gt;=1.26
+sentence-transformers&gt;=3.0.0
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-d">
+  <p class="kicker">附录 D</p>
+  <h1>common/paths.py</h1>
+  <p class="note">样例文档、补充文档、工作目录和仓库根路径。</p><pre><code class="language-python">&quot;&quot;&quot;路径常量。&quot;&quot;&quot;
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_ROOT / &quot;data&quot;
+DOCS_DIR = DATA_DIR / &quot;docs&quot;
+EXTRA_DIR = DATA_DIR / &quot;extra&quot;
+WORKING_DIR = PROJECT_ROOT / &quot;rag_storage&quot;
+REPO_ROOT = PROJECT_ROOT.parent
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-e">
+  <p class="kicker">附录 E</p>
+  <h1>common/env.py</h1>
+  <p class="note">加载父目录 .env，检查 LLM 配置是否齐全，不打印密钥。</p><pre><code class="language-python">&quot;&quot;&quot;加载父目录 .env，不打印密钥。&quot;&quot;&quot;
+from __future__ import annotations
+
+import os
+import sys
+
+from common.paths import REPO_ROOT
+
+
+def configure_stdio() -&gt; None:
+    &quot;&quot;&quot;Windows 控制台尽量用 UTF-8 打印中文。&quot;&quot;&quot;
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, &quot;reconfigure&quot;):
+            try:
+                stream.reconfigure(encoding=&quot;utf-8&quot;)
+            except Exception:
+                pass
+
+
+def load_env() -&gt; None:
+    env_path = REPO_ROOT / &quot;.env&quot;
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv(env_path)
+    except Exception:
+        if env_path.exists():
+            for line in env_path.read_text(encoding=&quot;utf-8&quot;).splitlines():
+                line = line.strip()
+                if not line or line.startswith(&quot;#&quot;) or &quot;=&quot; not in line:
+                    continue
+                key, value = line.split(&quot;=&quot;, 1)
+                os.environ.setdefault(key.strip(), value.strip())
+
+
+def has_llm_config() -&gt; bool:
+    load_env()
+    return bool(
+        os.environ.get(&quot;LLM_API_KEY&quot;)
+        and os.environ.get(&quot;LLM_MODEL&quot;)
+        and os.environ.get(&quot;LLM_API_BASE&quot;)
+    )
+
+
+def require_llm_or_explain(lesson_name: str) -&gt; bool:
+    if has_llm_config():
+        return True
+    print(f&quot;[{lesson_name}] 未检测到 LLM_MODEL / LLM_API_KEY / LLM_API_BASE。&quot;)
+    print(&quot;  请在 D:\\code\\Agent\\.env 配置后重试（勿把密钥写入本仓库）。&quot;)
+    return False
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-f">
+  <p class="kicker">附录 F</p>
+  <h1>common/models.py</h1>
+  <p class="note">本地中文 Embedding 与 DeepSeek 兼容的 LLM 调用封装。</p><pre><code class="language-python">&quot;&quot;&quot;
+LightRAG 需要两类模型函数：
+
+- llm_model_func：抽取、关键词、最终作答都走它
+- embedding_func：文本块 / 实体 / 关系向量化
+
+本课默认：
+- LLM 复用父目录 .env 的 DeepSeek（OpenAI 兼容接口）
+- Embedding 使用本机已缓存的 BAAI/bge-small-zh-v1.5，离线加载
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import asyncio
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from common.env import load_env
+
+EMBEDDING_MODEL_ID = &quot;BAAI/bge-small-zh-v1.5&quot;
+EMBEDDING_DIM = 512
+EMBEDDING_MAX_TOKENS = 512
+
+
+def _snapshot_dir() -&gt; Path | None:
+    env_path = os.environ.get(&quot;LIGHTRAG_EMBEDDING_PATH&quot;)
+    if env_path:
+        path = Path(env_path)
+        return path if path.exists() else None
+
+    hub = Path.home() / &quot;.cache&quot; / &quot;huggingface&quot; / &quot;hub&quot; / &quot;models--BAAI--bge-small-zh-v1.5&quot; / &quot;snapshots&quot;
+    if not hub.exists():
+        return None
+    snaps = sorted((p for p in hub.iterdir() if p.is_dir()), key=lambda p: p.stat().st_mtime, reverse=True)
+    for snap in snaps:
+        if (snap / &quot;model.safetensors&quot;).exists() or (snap / &quot;pytorch_model.bin&quot;).exists():
+            return snap
+    return None
+
+
+def embedding_model_ready() -&gt; bool:
+    return _snapshot_dir() is not None
+
+
+@lru_cache(maxsize=1)
+def _load_embedder():
+    os.environ.setdefault(&quot;HF_HUB_OFFLINE&quot;, &quot;1&quot;)
+    os.environ.setdefault(&quot;TRANSFORMERS_OFFLINE&quot;, &quot;1&quot;)
+    from sentence_transformers import SentenceTransformer
+
+    snap = _snapshot_dir()
+    if snap is None:
+        raise RuntimeError(
+            &quot;未找到本地 Embedding 模型 BAAI/bge-small-zh-v1.5。&quot;
+            &quot;请确认 HuggingFace 缓存存在，或设置 LIGHTRAG_EMBEDDING_PATH 指向模型目录。&quot;
+        )
+    return SentenceTransformer(str(snap), local_files_only=True)
+
+
+def _encode_sync(texts: list[str]) -&gt; np.ndarray:
+    model = _load_embedder()
+    vectors = model.encode(texts, normalize_embeddings=True)
+    array = np.asarray(vectors, dtype=np.float32)
+    if array.ndim == 1:
+        array = array.reshape(1, -1)
+    return array
+
+
+async def embedding_func(texts: list[str], embedding_dim: int | None = None) -&gt; np.ndarray:
+    &quot;&quot;&quot;LightRAG 要求返回 shape=(len(texts), dim) 的二维数组。&quot;&quot;&quot;
+    _ = embedding_dim
+    return await asyncio.to_thread(_encode_sync, texts)
+
+
+def get_embedding_func():
+    from lightrag.utils import wrap_embedding_func_with_attrs
+
+    wrapped = wrap_embedding_func_with_attrs(
+        embedding_dim=EMBEDDING_DIM,
+        max_token_size=EMBEDDING_MAX_TOKENS,
+        model_name=EMBEDDING_MODEL_ID,
+    )(embedding_func)
+    return wrapped
+
+
+async def llm_model_func(
+    prompt: str,
+    system_prompt: str | None = None,
+    history_messages: list[dict[str, Any]] | None = None,
+    keyword_extraction: bool = False,
+    **kwargs: Any,
+) -&gt; str:
+    &quot;&quot;&quot;把 LightRAG 的调用转到当前 .env 里的 OpenAI 兼容接口。&quot;&quot;&quot;
+    load_env()
+    from lightrag.llm.openai import openai_complete_if_cache
+
+    allowed = {}
+    for key in (&quot;max_tokens&quot;, &quot;response_format&quot;, &quot;temperature&quot;, &quot;timeout&quot;):
+        if key in kwargs and kwargs[key] is not None:
+            allowed[key] = kwargs[key]
+
+    return await openai_complete_if_cache(
+        os.environ[&quot;LLM_MODEL&quot;],
+        prompt,
+        system_prompt=system_prompt,
+        history_messages=history_messages or [],
+        keyword_extraction=keyword_extraction,
+        base_url=os.environ[&quot;LLM_API_BASE&quot;],
+        api_key=os.environ[&quot;LLM_API_KEY&quot;],
+        **allowed,
+    )
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-g">
+  <p class="kicker">附录 G</p>
+  <h1>common/rag.py</h1>
+  <p class="note">创建 LightRAG 实例、初始化存储、插入样例文档，以及默认 QueryParam。</p><pre><code class="language-python">&quot;&quot;&quot;创建、初始化和关闭 LightRAG 实例。&quot;&quot;&quot;
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+from typing import AsyncIterator
+
+from lightrag import LightRAG, QueryParam
+from lightrag.utils import setup_logger
+
+from common.models import get_embedding_func, llm_model_func
+from common.paths import DOCS_DIR, WORKING_DIR
+
+
+def load_sample_documents() -&gt; list[tuple[str, str, str]]:
+    &quot;&quot;&quot;返回 (doc_id, file_path, text)。&quot;&quot;&quot;
+    docs: list[tuple[str, str, str]] = []
+    for path in sorted(DOCS_DIR.glob(&quot;*.txt&quot;)):
+        docs.append((path.stem, path.name, path.read_text(encoding=&quot;utf-8&quot;)))
+    return docs
+
+
+def index_ready() -&gt; bool:
+    graph = WORKING_DIR / &quot;graph_chunk_entity_relation.graphml&quot;
+    docs = WORKING_DIR / &quot;kv_store_full_docs.json&quot;
+    return graph.exists() and docs.exists()
+
+
+def create_rag(*, log_level: str = &quot;WARNING&quot;) -&gt; LightRAG:
+    WORKING_DIR.mkdir(parents=True, exist_ok=True)
+    setup_logger(&quot;lightrag&quot;, level=log_level)
+    return LightRAG(
+        working_dir=str(WORKING_DIR),
+        embedding_func=get_embedding_func(),
+        llm_model_func=llm_model_func,
+        llm_model_name=&quot;deepseek-chat&quot;,
+        addon_params={&quot;language&quot;: &quot;Chinese&quot;},
+        chunk_token_size=800,
+        chunk_overlap_token_size=80,
+        entity_extract_max_gleaning=0,
+        enable_llm_cache=True,
+        enable_llm_cache_for_entity_extract=True,
+    )
+
+
+@asynccontextmanager
+async def rag_session(*, log_level: str = &quot;WARNING&quot;) -&gt; AsyncIterator[LightRAG]:
+    rag = create_rag(log_level=log_level)
+    await rag.initialize_storages()
+    try:
+        yield rag
+    finally:
+        await rag.finalize_storages()
+
+
+def make_query_param(mode: str = &quot;mix&quot;, **overrides) -&gt; QueryParam:
+    params = {
+        &quot;mode&quot;: mode,
+        &quot;enable_rerank&quot;: False,
+        &quot;top_k&quot;: 8,
+        &quot;chunk_top_k&quot;: 4,
+        &quot;response_type&quot;: &quot;Single Paragraph&quot;,
+    }
+    params.update(overrides)
+    return QueryParam(**params)
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-h">
+  <p class="kicker">附录 H</p>
+  <h1>scripts/01_env_check.py</h1>
+  <p class="note">实验 1：检查包、LLM、本地 Embedding 和样例文档。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 1】检查 LightRAG 运行环境
+
+覆盖知识点：
+- lightrag-hku 是否可导入
+- LLM 配置是否齐全（不打印密钥）
+- 本地 Embedding 模型是否可离线加载
+- 默认存储目录 rag_storage/
+
+运行：python scripts/01_env_check.py
+（离线可跑；加载 Embedding 时会读本地缓存）
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import importlib.metadata as md
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.env import configure_stdio, has_llm_config, load_env
+from common.models import EMBEDDING_DIM, EMBEDDING_MODEL_ID, embedding_model_ready
+from common.paths import DOCS_DIR, WORKING_DIR
+
+
+def pkg_ver(name: str) -&gt; str:
+    try:
+        return md.version(name)
+    except Exception:
+        return &quot;(未安装)&quot;
+
+
+def main() -&gt; None:
+    configure_stdio()
+    load_env()
+    print(&quot;=&quot; * 60)
+    print(&quot;1) Python 与关键包&quot;)
+    print(&quot;=&quot; * 60)
+    print(&quot;Python:&quot;, sys.version.split()[0])
+    for name in [&quot;lightrag-hku&quot;, &quot;openai&quot;, &quot;sentence-transformers&quot;, &quot;numpy&quot;]:
+        print(f&quot;{name}: {pkg_ver(name)}&quot;)
+
+    print(&quot;\n&quot; + &quot;=&quot; * 60)
+    print(&quot;2) 模型配置&quot;)
+    print(&quot;=&quot; * 60)
+    print(&quot;LLM 已配置:&quot; , &quot;是&quot; if has_llm_config() else &quot;否&quot;)
+    print(&quot;Embedding 模型:&quot;, EMBEDDING_MODEL_ID)
+    print(&quot;本地缓存可用:&quot;, &quot;是&quot; if embedding_model_ready() else &quot;否&quot;)
+    print(&quot;向量维度:&quot;, EMBEDDING_DIM)
+
+    if embedding_model_ready():
+        from common.models import _encode_sync
+
+        vec = _encode_sync([&quot;赵敏是采购部经理&quot;])
+        print(&quot;试编码 shape:&quot;, tuple(vec.shape))
+
+    print(&quot;\n&quot; + &quot;=&quot; * 60)
+    print(&quot;3) 样例文档与工作目录&quot;)
+    print(&quot;=&quot; * 60)
+    docs = sorted(DOCS_DIR.glob(&quot;*.txt&quot;))
+    print(f&quot;样例文档 {len(docs)} 篇：&quot;)
+    for path in docs:
+        print(f&quot;- {path.name}&quot;)
+    print(&quot;WORKING_DIR:&quot;, WORKING_DIR)
+    print(&quot;\n下一步：配置好 LLM 后运行 python scripts/02_build_index.py&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-i">
+  <p class="kicker">附录 I</p>
+  <h1>scripts/02_build_index.py</h1>
+  <p class="note">实验 2：把 5 篇样例写入 LightRAG，触发实体关系抽取。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 2】把样例文档写入 LightRAG
+
+覆盖知识点：
+- initialize_storages / ainsert / finalize_storages
+- 自定义文档 ID 与 file_paths 溯源
+- 索引阶段会调用 LLM 做实体关系抽取
+
+运行：python scripts/02_build_index.py
+需要 LLM。首次运行会按文本块抽取图谱，耗时取决于模型速度。
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.env import configure_stdio, require_llm_or_explain
+from common.models import embedding_model_ready
+from common.paths import WORKING_DIR
+from common.rag import index_ready, load_sample_documents, rag_session
+
+
+async def build() -&gt; None:
+    docs = load_sample_documents()
+    print(f&quot;准备写入 {len(docs)} 篇文档到 {WORKING_DIR}&quot;)
+    async with rag_session(log_level=&quot;INFO&quot;) as rag:
+        ids = [doc_id for doc_id, _, _ in docs]
+        texts = [text for _, _, text in docs]
+        file_paths = [name for _, name, _ in docs]
+        track_id = await rag.ainsert(texts, ids=ids, file_paths=file_paths)
+        labels = await rag.get_graph_labels()
+        print(&quot;track_id:&quot;, track_id)
+        print(&quot;图谱实体数:&quot;, len(labels))
+        print(&quot;部分实体:&quot;, &quot;、&quot;.join(labels[:12]) if labels else &quot;(空)&quot;)
+
+
+def main() -&gt; None:
+    configure_stdio()
+    if not require_llm_or_explain(&quot;02_build_index&quot;):
+        raise SystemExit(1)
+    if not embedding_model_ready():
+        print(&quot;未找到本地 Embedding 模型，无法建索引。先运行 python scripts/01_env_check.py&quot;)
+        raise SystemExit(1)
+    if index_ready():
+        print(&quot;检测到已有索引：&quot;, WORKING_DIR)
+        print(&quot;如需重建，请先删除 rag_storage/ 后再运行本脚本。&quot;)
+        print(&quot;继续复用现有索引做增量检查...&quot;)
+    asyncio.run(build())
+    print(&quot;\n索引已就绪。下一步：python scripts/03_inspect_storage.py&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-j">
+  <p class="kicker">附录 J</p>
+  <h1>scripts/03_inspect_storage.py</h1>
+  <p class="note">实验 3：只读检查 rag_storage/ 里的 KV、图谱和文档状态。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 3】查看 LightRAG 落盘产物
+
+覆盖知识点：
+- 四类存储：KV / Vector / Graph / Doc Status
+- 文本块、实体、关系如何分开保存
+- 图谱文件 graph_chunk_entity_relation.graphml
+
+运行：python scripts/03_inspect_storage.py
+先完成实验 2。本脚本只读本地文件，不再调用 LLM。
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import json
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.env import configure_stdio
+from common.paths import WORKING_DIR
+from common.rag import index_ready
+
+NS = {&quot;g&quot;: &quot;http://graphml.graphdrawing.org/xmlns&quot;}
+
+
+def load_json(name: str):
+    path = WORKING_DIR / name
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding=&quot;utf-8&quot;))
+
+
+def preview_mapping(title: str, data, limit: int = 5) -&gt; None:
+    print(&quot;\n&quot; + &quot;=&quot; * 60)
+    print(title)
+    print(&quot;=&quot; * 60)
+    if not data:
+        print(&quot;(无数据)&quot;)
+        return
+    print(&quot;条目数:&quot;, len(data))
+    for i, (key, value) in enumerate(data.items()):
+        if i &gt;= limit:
+            print(&quot;...&quot;)
+            break
+        if isinstance(value, dict):
+            snippet = value.get(&quot;content&quot;) or value.get(&quot;description&quot;) or value.get(&quot;entity_name&quot;) or str(value)[:80]
+        else:
+            snippet = str(value)[:80]
+        print(f&quot;- {key}: {str(snippet).replace(chr(10), &#x27; &#x27;)[:80]}&quot;)
+
+
+def inspect_graph() -&gt; None:
+    path = WORKING_DIR / &quot;graph_chunk_entity_relation.graphml&quot;
+    print(&quot;\n&quot; + &quot;=&quot; * 60)
+    print(&quot;GRAPH_STORAGE  graph_chunk_entity_relation.graphml&quot;)
+    print(&quot;=&quot; * 60)
+    if not path.exists():
+        print(&quot;(无图谱文件)&quot;)
+        return
+    root = ET.parse(path).getroot()
+    nodes = root.findall(&quot;.//g:node&quot;, NS)
+    edges = root.findall(&quot;.//g:edge&quot;, NS)
+    print(f&quot;节点 {len(nodes)}，边 {len(edges)}&quot;)
+    print(&quot;部分节点:&quot;)
+    for node in nodes[:12]:
+        print(&quot;-&quot;, node.attrib.get(&quot;id&quot;))
+    print(&quot;部分关系:&quot;)
+    for edge in edges[:8]:
+        print(f&quot;- {edge.attrib.get(&#x27;source&#x27;)} -&gt; {edge.attrib.get(&#x27;target&#x27;)}&quot;)
+
+
+def main() -&gt; None:
+    configure_stdio()
+    if not index_ready():
+        print(&quot;还没有索引。请先运行 python scripts/02_build_index.py&quot;)
+        raise SystemExit(1)
+
+    print(&quot;工作目录:&quot;, WORKING_DIR)
+    print(&quot;目录内文件:&quot;)
+    for path in sorted(WORKING_DIR.glob(&quot;*&quot;)):
+        if path.is_file():
+            print(f&quot;- {path.name} ({path.stat().st_size} bytes)&quot;)
+
+    preview_mapping(&quot;KV  full_docs&quot;, load_json(&quot;kv_store_full_docs.json&quot;))
+    preview_mapping(&quot;KV  text_chunks&quot;, load_json(&quot;kv_store_text_chunks.json&quot;))
+    preview_mapping(&quot;KV  full_entities&quot;, load_json(&quot;kv_store_full_entities.json&quot;))
+    preview_mapping(&quot;KV  full_relations&quot;, load_json(&quot;kv_store_full_relations.json&quot;))
+    preview_mapping(&quot;DOC_STATUS&quot;, load_json(&quot;kv_store_doc_status.json&quot;))
+    inspect_graph()
+
+    print(&quot;\n对照记忆：&quot;)
+    print(&quot;- KV 保存原文、文本块、抽取缓存&quot;)
+    print(&quot;- Vector 保存块 / 实体 / 关系向量，文件名以 vdb_ 开头&quot;)
+    print(&quot;- Graph 保存实体关系图&quot;)
+    print(&quot;- Doc Status 保存每篇文档的处理状态&quot;)
+    print(&quot;\n下一步：python scripts/04_query_modes.py&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-k">
+  <p class="kicker">附录 K</p>
+  <h1>scripts/04_query_modes.py</h1>
+  <p class="note">实验 4：对比 naive / local / global / mix 的检索结果。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 4】对比 LightRAG 查询模式
+
+覆盖知识点：
+- naive / local / global / mix
+- aquery_data 只检索不生成
+- 直接定位题、多跳题、全局题各自适合什么模式
+
+运行：python scripts/04_query_modes.py
+需要 LLM 做关键词抽取；本脚本默认不生成最终长答案，便于观察检索结果。
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.env import configure_stdio, require_llm_or_explain
+from common.rag import index_ready, make_query_param, rag_session
+
+QUESTIONS = [
+    (&quot;直接定位&quot;, &quot;一线城市住宿上限是多少？&quot;),
+    (&quot;多跳&quot;, &quot;酒店查询失败后，若要切换备用供应商，应该由谁批准？&quot;),
+    (&quot;全局&quot;, &quot;这批资料主要讲了哪些主题？&quot;),
+]
+MODES = [&quot;naive&quot;, &quot;local&quot;, &quot;global&quot;, &quot;mix&quot;]
+
+
+def summarize(result: dict) -&gt; None:
+    data = result.get(&quot;data&quot;) or {}
+    meta = result.get(&quot;metadata&quot;) or {}
+    keywords = meta.get(&quot;keywords&quot;) or {}
+    entities = [item.get(&quot;entity_name&quot;) for item in data.get(&quot;entities&quot;) or []]
+    relations = [
+        f&quot;{item.get(&#x27;src_id&#x27;)}-&gt;{item.get(&#x27;tgt_id&#x27;)}&quot;
+        for item in data.get(&quot;relationships&quot;) or []
+    ]
+    chunks = data.get(&quot;chunks&quot;) or []
+    print(&quot;  关键词 low/high:&quot;, keywords.get(&quot;low_level&quot;), &quot;/&quot;, keywords.get(&quot;high_level&quot;))
+    print(&quot;  实体:&quot;, &quot;、&quot;.join(entities[:8]) or &quot;(无)&quot;)
+    print(&quot;  关系:&quot;, &quot;；&quot;.join(relations[:6]) or &quot;(无)&quot;)
+    print(&quot;  文本块数:&quot;, len(chunks))
+    if chunks:
+        preview = (chunks[0].get(&quot;content&quot;) or &quot;&quot;).replace(&quot;\n&quot;, &quot; &quot;)[:70]
+        print(&quot;  首块预览:&quot;, preview)
+
+
+async def run() -&gt; None:
+    async with rag_session() as rag:
+        for kind, question in QUESTIONS:
+            print(&quot;\n&quot; + &quot;#&quot; * 70)
+            print(f&quot;[{kind}] {question}&quot;)
+            print(&quot;#&quot; * 70)
+            for mode in MODES:
+                print(f&quot;\n--- mode={mode} ---&quot;)
+                result = await rag.aquery_data(question, param=make_query_param(mode))
+                summarize(result)
+
+        print(&quot;\n&quot; + &quot;#&quot; * 70)
+        print(&quot;用 mix 模式生成多跳题答案&quot;)
+        print(&quot;#&quot; * 70)
+        answer = await rag.aquery(
+            QUESTIONS[1][1],
+            param=make_query_param(&quot;mix&quot;),
+        )
+        print(answer)
+
+
+def main() -&gt; None:
+    configure_stdio()
+    if not require_llm_or_explain(&quot;04_query_modes&quot;):
+        raise SystemExit(1)
+    if not index_ready():
+        print(&quot;还没有索引。请先运行 python scripts/02_build_index.py&quot;)
+        raise SystemExit(1)
+    asyncio.run(run())
+    print(&quot;\n下一步：python scripts/05_inspect_context.py&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-l">
+  <p class="kicker">附录 L</p>
+  <h1>scripts/05_inspect_context.py</h1>
+  <p class="note">实验 5：把多跳题的检索上下文拆开看。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 5】把多跳问题的检索上下文拆开看
+
+覆盖知识点：
+- only_need_context 与 aquery_data
+- 低层关键词对实体，高层关键词对关系
+- 图谱上下文如何补上跨文档事实
+
+运行：python scripts/05_inspect_context.py
+需要 LLM。
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.env import configure_stdio, require_llm_or_explain
+from common.rag import index_ready, make_query_param, rag_session
+
+QUESTION = &quot;酒店查询失败后，若要切换备用供应商，应该由谁批准？&quot;
+
+
+def print_block(title: str, rows: list[str]) -&gt; None:
+    print(&quot;\n&quot; + &quot;=&quot; * 60)
+    print(title)
+    print(&quot;=&quot; * 60)
+    if not rows:
+        print(&quot;(无)&quot;)
+        return
+    for row in rows:
+        print(&quot;-&quot;, row)
+
+
+async def run() -&gt; None:
+    async with rag_session() as rag:
+        naive = await rag.aquery_data(QUESTION, param=make_query_param(&quot;naive&quot;))
+        local = await rag.aquery_data(QUESTION, param=make_query_param(&quot;local&quot;))
+        mix_context = await rag.aquery(
+            QUESTION,
+            param=make_query_param(&quot;mix&quot;, only_need_context=True),
+        )
+
+        naive_chunks = [
+            (item.get(&quot;file_path&quot;) or &quot;&quot;) + &quot; | &quot; + (item.get(&quot;content&quot;) or &quot;&quot;).replace(&quot;\n&quot;, &quot; &quot;)[:80]
+            for item in (naive.get(&quot;data&quot;) or {}).get(&quot;chunks&quot;) or []
+        ]
+        local_entities = [
+            f&quot;{item.get(&#x27;entity_name&#x27;)} ({item.get(&#x27;entity_type&#x27;)})&quot;
+            for item in (local.get(&quot;data&quot;) or {}).get(&quot;entities&quot;) or []
+        ]
+        local_rels = [
+            f&quot;{item.get(&#x27;src_id&#x27;)} -&gt; {item.get(&#x27;tgt_id&#x27;)} | {(item.get(&#x27;description&#x27;) or &#x27;&#x27;)[:50]}&quot;
+            for item in (local.get(&quot;data&quot;) or {}).get(&quot;relationships&quot;) or []
+        ]
+
+        print(&quot;问题:&quot;, QUESTION)
+        print_block(&quot;naive 只拿回的文本块&quot;, naive_chunks)
+        print_block(&quot;local 命中的实体&quot;, local_entities)
+        print_block(&quot;local 命中的关系&quot;, local_rels)
+
+        print(&quot;\n&quot; + &quot;=&quot; * 60)
+        print(&quot;mix + only_need_context 送给模型的上下文（截断显示）&quot;)
+        print(&quot;=&quot; * 60)
+        text = mix_context if isinstance(mix_context, str) else str(mix_context)
+        print(text[:1500])
+        if len(text) &gt; 1500:
+            print(&quot;\n...（后文省略）...&quot;)
+
+        print(&quot;\n观察要点：&quot;)
+        print(&quot;1. naive 拿回了哪些原文。语料很少时，它也可能碰巧取到采购政策。&quot;)
+        print(&quot;2. local 有没有把紧急采购、赵敏补进来，并给出关系描述。&quot;)
+        print(&quot;3. mix 上下文里是否同时出现实体、关系和原文依据。&quot;)
+
+
+def main() -&gt; None:
+    configure_stdio()
+    if not require_llm_or_explain(&quot;05_inspect_context&quot;):
+        raise SystemExit(1)
+    if not index_ready():
+        print(&quot;还没有索引。请先运行 python scripts/02_build_index.py&quot;)
+        raise SystemExit(1)
+    asyncio.run(run())
+    print(&quot;\n下一步：python scripts/06_update_and_delete.py&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-m">
+  <p class="kicker">附录 M</p>
+  <h1>scripts/06_update_and_delete.py</h1>
+  <p class="note">实验 6：增量插入补充文档，再按文档 ID 删除。</p><pre><code class="language-python">&quot;&quot;&quot;
+【实验 6】增量插入与按文档删除
+
+覆盖知识点：
+- 新文档走同一套抽取流程后并入旧图
+- adelete_by_doc_id 会重建受影响的实体和关系
+- 图谱更新不必推倒整个索引
+
+运行：python scripts/06_update_and_delete.py
+需要 LLM。
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from common.env import configure_stdio, require_llm_or_explain
+from common.paths import EXTRA_DIR
+from common.rag import index_ready, make_query_param, rag_session
+
+EXTRA_ID = &quot;06_法务会签&quot;
+QUESTION = &quot;合同变更需要谁会签？&quot;
+
+
+async def run() -&gt; None:
+    extra_path = EXTRA_DIR / &quot;06_法务会签.txt&quot;
+    extra_text = extra_path.read_text(encoding=&quot;utf-8&quot;)
+
+    async with rag_session() as rag:
+        before = await rag.get_graph_labels()
+        print(&quot;插入前实体数:&quot;, len(before))
+        print(&quot;插入前是否已有「周琪」:&quot;, &quot;周琪&quot; in before)
+
+        print(&quot;\n增量插入&quot;, extra_path.name)
+        await rag.ainsert(extra_text, ids=[EXTRA_ID], file_paths=[extra_path.name])
+        after_insert = await rag.get_graph_labels()
+        print(&quot;插入后实体数:&quot;, len(after_insert))
+        print(&quot;插入后是否已有「周琪」:&quot;, &quot;周琪&quot; in after_insert)
+
+        result = await rag.aquery_data(QUESTION, param=make_query_param(&quot;mix&quot;))
+        entities = [item.get(&quot;entity_name&quot;) for item in (result.get(&quot;data&quot;) or {}).get(&quot;entities&quot;) or []]
+        print(&quot;查询命中实体:&quot;, &quot;、&quot;.join(entities[:10]) or &quot;(无)&quot;)
+
+        answer = await rag.aquery(QUESTION, param=make_query_param(&quot;mix&quot;))
+        print(&quot;回答:&quot;, answer)
+
+        print(&quot;\n删除文档&quot;, EXTRA_ID)
+        deletion = await rag.adelete_by_doc_id(EXTRA_ID)
+        print(&quot;删除结果:&quot;, getattr(deletion, &quot;status&quot;, deletion))
+        after_delete = await rag.get_graph_labels()
+        print(&quot;删除后实体数:&quot;, len(after_delete))
+        print(&quot;删除后是否还保留「周琪」:&quot;, &quot;周琪&quot; in after_delete)
+        print(&quot;说明：若「周琪」只出现在这篇补充文档里，删除后通常会从图谱中消失。&quot;)
+
+
+def main() -&gt; None:
+    configure_stdio()
+    if not require_llm_or_explain(&quot;06_update_and_delete&quot;):
+        raise SystemExit(1)
+    if not index_ready():
+        print(&quot;还没有索引。请先运行 python scripts/02_build_index.py&quot;)
+        raise SystemExit(1)
+    asyncio.run(run())
+    print(&quot;\n下一步：阅读 06_练习与检查清单.md&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</section>
+
+<section class="chapter" id="appendix-n">
+  <p class="kicker">附录 N</p>
+  <h1>scripts/run_all.py</h1>
+  <p class="note">按顺序跑完全部实验。</p><pre><code class="language-python">&quot;&quot;&quot;按顺序运行全部实验。实验 1、3 可离线；其余需要 LLM。&quot;&quot;&quot;
+from __future__ import annotations
+
+import runpy
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = [
+    &quot;01_env_check.py&quot;,
+    &quot;02_build_index.py&quot;,
+    &quot;03_inspect_storage.py&quot;,
+    &quot;04_query_modes.py&quot;,
+    &quot;05_inspect_context.py&quot;,
+    &quot;06_update_and_delete.py&quot;,
+]
+
+
+def main() -&gt; int:
+    sys.path.insert(0, str(ROOT))
+    for name in SCRIPTS:
+        print(&quot;\n&quot; + &quot;#&quot; * 70)
+        print(&quot;运行&quot;, name)
+        print(&quot;#&quot; * 70)
+        runpy.run_path(str(ROOT / &quot;scripts&quot; / name), run_name=&quot;__main__&quot;)
+    return 0
+
+
+if __name__ == &quot;__main__&quot;:
+    raise SystemExit(main())
+</code></pre>
+</section>
+
+</body>
+</html>
