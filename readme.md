@@ -9,6 +9,8 @@
 | 目录 | 这一块在学什么 | 形式 |
 | --- | --- | --- |
 | [`ml_principles/`](ml_principles/README.md) | 经典机器学习：算法直觉、数学推导、从头实现、评估与泛化 | 中文知识点讲解 + NumPy 脚本 |
+| [`dl_principles/`](dl_principles/README.md) | 深度学习：反向传播、优化器、CNN、RNN / LSTM、注意力、VAE 与 GAN | 中文知识点讲解 + NumPy 脚本 |
+| [`rl_principles/`](rl_principles/README.md) | 强化学习：MDP、动态规划、TD、DQN、策略梯度、PPO、连续控制与 RLHF | 中文知识点讲解 + NumPy 脚本 |
 | [`llm_principles/`](llm_principles/README.md) | LLM 底层原理：数学底座、Tokenizer、Transformer、预训练、对齐、推理与边界 | 中文知识点讲解 |
 | [`langchain_project/`](langchain_project/README.md) | LangChain / LangGraph 基础：工具循环、记忆、RAG、图编排、工程化 | Python 课时脚本 |
 | [`agent_skill_tutorial/`](agent_skill_tutorial/README.md) | 怎么写 Agent Skill：格式、触发、渐进式加载、可执行步骤 | 中文课时 + 离线脚本 |
@@ -22,12 +24,14 @@
 ## 建议阅读顺序
 
 1. **先懂学习机器**：`ml_principles/`（损失、梯度、线性模型、树、集成、聚类、PCA、反向传播）。
-2. **再懂大模型**：`llm_principles/`（下一词预测、Transformer、训练、对齐、推理）。若只想先跑通应用，也可后补。
-3. **再打应用底**：`langchain_project/`（模型、工具、Agent、RAG、LangGraph）。
-4. **再补能力包**：`agent_skill_tutorial/` → `mcp_tutorial/`。
-5. **再看外壳**：`deepagents_tutorial/`，对照阅读 `claude_code_tutorial/`。
-6. **再看知识检索进阶**：先 `graphrag_tutorial/`，再 `lightrag_tutorial/`。
-7. **最后串起来**：`面试整理/`，用前面各模块的实验当口述例子。
+2. **再懂深度网络**：`dl_principles/`（反向传播、优化器、CNN、RNN / LSTM、注意力、VAE / GAN）。
+3. **再懂序贯决策**：`rl_principles/`（回报、价值、Q-learning、策略梯度、PPO、RLHF）。若当前只关心经典监督学习，也可后补。
+4. **再懂大模型**：`llm_principles/`（下一词预测、Transformer、训练、对齐、推理）。若只想先跑通应用，也可后补。
+5. **再打应用底**：`langchain_project/`（模型、工具、Agent、RAG、LangGraph）。
+6. **再补能力包**：`agent_skill_tutorial/` → `mcp_tutorial/`。
+7. **再看外壳**：`deepagents_tutorial/`，对照阅读 `claude_code_tutorial/`。
+8. **再看知识检索进阶**：先 `graphrag_tutorial/`，再 `lightrag_tutorial/`。
+9. **最后串起来**：`面试整理/`，用前面各模块的实验当口述例子。
 
 ---
 
@@ -56,11 +60,68 @@
 | `15_强化学习入门.md` | MDP、Q-learning、策略梯度直觉。 |
 | `16_练习与检查清单.md` | 手推、重写实现、口述验收。 |
 
-学完应能：讲清每个核心算法的假设、损失和训练步骤，手推线性回归与逻辑回归的梯度，并用 NumPy 重写线性回归、K-Means 和 PCA。后面 `llm_principles/` 把同一套「损失 + 梯度 + 参数」推进到 Transformer。
+学完应能：讲清每个核心算法的假设、损失和训练步骤，手推线性回归与逻辑回归的梯度，并用 NumPy 重写线性回归、K-Means 和 PCA。后面 `dl_principles/` 把同一套「损失 + 梯度 + 参数」推进到多层网络、CNN、RNN 和注意力。第 15 课只做强化学习入门，完整算法链在 `rl_principles/`。
 
 ---
 
-## 1. LLM 底层原理
+## 1. 深度学习原理
+
+路径：[`dl_principles/`](dl_principles/README.md)
+
+这一块回答 **深度学习算法怎么工作**。每一课都按三层来写：通俗解释它在干什么，数学上为什么成立，以及用 NumPy 怎样从头实现。从感知机、损失和反向传播讲起，经过优化器、正则化与归一化、CNN、RNN / LSTM / GRU、注意力与 Transformer，再讲自编码器、VAE、GAN 和训练排查。
+
+| 课时 | 讲什么 |
+| --- | --- |
+| `01_学习地图与前置知识.md` | 深度学习任务定义、训练 / 推理、算法地图。 |
+| `02_数学底座.md` | 张量形状、矩阵求导、softmax、交叉熵。 |
+| `03_感知机多层网络与激活函数.md` | 感知机、MLP、激活函数。 |
+| `04_损失函数与前向传播.md` | MSE、交叉熵、计算图、前向。 |
+| `05_反向传播与自动微分.md` | 链式法则、两层网络反向、梯度检查。 |
+| `06_优化算法.md` | SGD、Momentum、Adam、学习率。 |
+| `07_正则化初始化与归一化.md` | L2、Dropout、He 初始化、BN / LN、残差。 |
+| `08_卷积神经网络.md` | 卷积、池化、输出尺寸、im2col。 |
+| `09_循环神经网络.md` | 隐藏状态、BPTT、梯度消失 / 爆炸。 |
+| `10_LSTM与GRU.md` | 门控、细胞状态、长依赖。 |
+| `11_注意力机制与Transformer.md` | 缩放点积注意力、多头、一层 Transformer。 |
+| `12_自编码器与变分自编码器.md` | 重建、ELBO、重参数化。 |
+| `13_生成对抗网络.md` | 生成器 / 判别器、对抗目标、模式崩溃。 |
+| `14_训练工程与评估.md` | 曲线诊断、训练 / 推理模式、调试清单。 |
+| `15_练习与检查清单.md` | 手推、重写实现、口述验收。 |
+
+学完应能：手推两层网络反向传播、卷积输出尺寸、LSTM 单步和缩放点积注意力，并用 NumPy 跑通这些最小实现。后面 `llm_principles/` 把注意力和 Transformer 推进到大模型的训练与推理。
+
+---
+
+## 2. 强化学习原理
+
+路径：[`rl_principles/`](rl_principles/README.md)
+
+这一块回答 **强化学习算法怎么工作**。每一课都按三层来写：通俗解释它在干什么，数学上为什么成立，以及用 NumPy 怎样从头实现。从 MDP、回报、贝尔曼方程讲起，经过动态规划、蒙特卡洛、SARSA 与 Q-learning、DQN、REINFORCE、Actor-Critic、PPO、连续控制和离线学习，最后接到 RLHF、DPO 与 GRPO。
+
+| 课时 | 讲什么 |
+| --- | --- |
+| `01_学习地图与前置知识.md` | 强化学习任务定义、算法地图、前置。 |
+| `02_数学底座.md` | 期望、折扣回报、梯度上升。 |
+| `03_MDP回报与价值函数.md` | MDP、\(V\)、\(Q\)、贝尔曼方程。 |
+| `04_动态规划.md` | 策略评估、策略迭代、价值迭代。 |
+| `05_蒙特卡洛方法.md` | 用完整回合回报估计价值。 |
+| `06_时序差分SARSA与Qlearning.md` | TD、SARSA、Q-learning、n 步方法。 |
+| `07_探索与多臂老虎机.md` | \(\varepsilon\)-greedy、UCB、Thompson 采样。 |
+| `08_函数近似与DQN.md` | 价值近似、经验回放、目标网络。 |
+| `09_策略梯度与REINFORCE.md` | 策略梯度定理与 REINFORCE。 |
+| `10_ActorCritic与优势估计.md` | 演员评论家、优势函数、GAE。 |
+| `11_PPO与信任域.md` | 重要性采样比率、TRPO 直觉、PPO 裁剪。 |
+| `12_连续控制DDPG_TD3_SAC.md` | 确定性策略、TD3、最大熵 SAC。 |
+| `13_基于模型的强化学习.md` | Dyna-Q、规划与 MPC 直觉。 |
+| `14_模仿学习与离线强化学习.md` | 行为克隆、分布偏移、离线 Q 的风险。 |
+| `15_RLHF_DPO与GRPO.md` | 奖励模型、KL 约束、DPO、GRPO。 |
+| `16_练习与检查清单.md` | 手推、重写实现、口述验收。 |
+
+学完应能：讲清每个核心算法的更新目标，手推贝尔曼方程、Q-learning、策略梯度和 PPO 裁剪，并用 NumPy 跑通格子世界、CartPole 和玩具对齐实验。后面 `llm_principles/` 第 7 课的 RLHF / DPO，可以对照本教程第 15 课来读。
+
+---
+
+## 3. LLM 底层原理
 
 路径：[`llm_principles/`](llm_principles/README.md)
 
@@ -85,7 +146,7 @@
 
 ---
 
-## 2. LangChain / LangGraph 课时
+## 4. LangChain / LangGraph 课时
 
 路径：[`langchain_project/`](langchain_project/README.md)
 
@@ -105,7 +166,7 @@
 
 ---
 
-## 3. Agent Skill 教程
+## 5. Agent Skill 教程
 
 路径：[`agent_skill_tutorial/`](agent_skill_tutorial/README.md)
 
@@ -126,7 +187,7 @@
 
 ---
 
-## 4. MCP 协议与动手实验
+## 6. MCP 协议与动手实验
 
 路径：[`mcp_tutorial/`](mcp_tutorial/README.md)
 
@@ -148,7 +209,7 @@
 
 ---
 
-## 5. Deep Agents 知识点
+## 7. Deep Agents 知识点
 
 路径：[`deepagents_tutorial/`](deepagents_tutorial/README.md)
 
@@ -172,7 +233,7 @@
 
 ---
 
-## 6. Claude Code 设计思想
+## 8. Claude Code 设计思想
 
 路径：[`claude_code_tutorial/`](claude_code_tutorial/README.md)
 
@@ -197,7 +258,7 @@
 
 ---
 
-## 7. GraphRAG 最小实验
+## 9. GraphRAG 最小实验
 
 路径：[`graphrag_tutorial/`](graphrag_tutorial/README.md)
 
@@ -216,7 +277,7 @@
 
 ---
 
-## 8. LightRAG 中文课时
+## 10. LightRAG 中文课时
 
 路径：[`lightrag_tutorial/`](lightrag_tutorial/README.md)
 
@@ -235,7 +296,7 @@
 
 ---
 
-## 9. 高级 AI Agent 架构师面试整理
+## 11. 高级 AI Agent 架构师面试整理
 
 路径：[`面试整理/`](面试整理/README.md)
 
@@ -261,7 +322,8 @@
 
 ## 各模块怎么互相衔接
 
-- `ml_principles/` 解释经典算法如何用损失和梯度从数据里学规律；`llm_principles/` 把同一套思想推进到神经网络和 Transformer。
+- `ml_principles/` 解释经典算法如何用损失和梯度从数据里学规律；`dl_principles/` 把同一套思想推进到多层网络、CNN、RNN 和注意力；`llm_principles/` 再推进到 Transformer 和大模型训练推理。
+- `rl_principles/` 解释没有逐步标签、只有延迟奖励时，策略怎样被改出来；`llm_principles/` 第 7 课的 RLHF / DPO 是这条线在大模型对齐上的用法。
 - `llm_principles/` 解释模型如何预测下一个 token；后面所有模块都建立在这个黑盒之上。
 - LangChain 的工具循环，是后面 Skill、MCP、Deep Agents、Claude Code 的共同内核。
 - Skill 管「这类任务怎么做」；MCP 管「能连到哪个外部系统」。

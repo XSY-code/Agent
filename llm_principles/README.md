@@ -44,7 +44,7 @@
 - 导数和链式法则的基本概念。不会手算复杂积分也可以学，但要能接受「梯度指向损失上升最快的方向」。
 - 会读一点 Python。第 2、5 课的伪代码不依赖特定框架。
 
-如果数学偏弱，先把第 1、2 课的「必须掌握」过一遍，再进入 Transformer。不要跳过损失和梯度，否则后面的训练、对齐、采样都会变成口诀。若线性回归、逻辑回归和反向传播还不熟，先读 [`../ml_principles/`](../ml_principles/README.md) 第 2、4、5、14 课。
+如果数学偏弱，先把第 1、2 课的「必须掌握」过一遍，再进入 Transformer。不要跳过损失和梯度，否则后面的训练、对齐、采样都会变成口诀。若线性回归、逻辑回归和反向传播还不熟，先读 [`../ml_principles/`](../ml_principles/README.md) 第 2、4、5、14 课。若 CNN、RNN、LSTM 和注意力的最小实现还不熟，先读 [`../dl_principles/`](../dl_principles/README.md) 第 5、6、11 课。
 
 ## 知识地图：要深入，至少打通这 8 层
 
@@ -218,6 +218,7 @@ llm_principles/
 ## 和现有目录的关系
 
 - 本目录回答「模型内部怎么工作」。
+- [`../dl_principles/`](../dl_principles/README.md) 把反向传播、优化器、CNN、RNN 和注意力讲成可手推、可手写的最小实现；本教程默认你已经接受这套训练内核。
 - `langchain_project/` 把模型当成可调用组件，讲工具循环、记忆、RAG。
 - `面试整理/04_LLM_Prompt_FunctionCalling.md` 是应用层口述稿；本教程补的是那些答案背后的机制。
 - `claude_code_tutorial/`、`deepagents_tutorial/` 里的上下文窗口、压缩、按需加载，都能在第 8、11 课找到底层原因。

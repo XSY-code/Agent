@@ -2,7 +2,7 @@
 
 本教程整理**经典机器学习**需要真正掌握的内容：每个算法在解决什么问题、数学上为什么成立、代码里一步步在算什么，以及用日常语言怎么讲清楚。
 
-讲解用中文。每一课按「必须掌握 / 建议掌握 / 了解即可」分层。目标不是会调 `sklearn`，而是能把公式、实现和直觉对上。学完本教程后，再读 [`../llm_principles/`](../llm_principles/README.md)，会更容易把神经网络和 Transformer 看成同一套「损失 + 梯度 + 参数」的延伸。
+讲解用中文。每一课按「必须掌握 / 建议掌握 / 了解即可」分层。目标不是会调 `sklearn`，而是能把公式、实现和直觉对上。学完本教程后，再读 [`../dl_principles/`](../dl_principles/README.md)，会更容易把多层网络、CNN、RNN 和注意力看成同一套「损失 + 梯度 + 参数」的延伸。
 
 ## 学习目标
 
@@ -163,7 +163,9 @@ ml_principles/
 ## 和现有目录的关系
 
 - 本目录回答「经典机器学习算法怎么工作」。
-- [`../llm_principles/`](../llm_principles/README.md) 从神经网络训练讲到 Transformer 和 LLM。建议先完成本教程第 2、3、5、14 课，再进入 LLM 第 2 课。
+- [`../dl_principles/`](../dl_principles/README.md) 把第 14 课的多层感知机展开成完整深度学习教程：反向传播、优化器、CNN、RNN / LSTM、注意力、VAE 与 GAN。
+- [`../llm_principles/`](../llm_principles/README.md) 从神经网络训练讲到 Transformer 和 LLM。建议先完成本教程第 2、3、5、14 课，再进入深度学习教程，然后读 LLM 第 2 课。
+- [`../rl_principles/`](../rl_principles/README.md) 把第 15 课的强化学习入门展开成完整算法教程：动态规划、TD、DQN、策略梯度、PPO，以及 RLHF。
 - 后面的 Agent、RAG 教程默认把模型当成黑盒；本教程和 LLM 原理教程负责打开这个黑盒。
 - 父目录 `.env` 只影响调用现成大模型，不影响本教程的原理阅读和 NumPy 实验。
 
