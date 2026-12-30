@@ -8,6 +8,8 @@
 
 | 目录 | 这一块在学什么 | 形式 |
 | --- | --- | --- |
+| [`ml_principles/`](ml_principles/README.md) | 经典机器学习：算法直觉、数学推导、从头实现、评估与泛化 | 中文知识点讲解 + NumPy 脚本 |
+| [`llm_principles/`](llm_principles/README.md) | LLM 底层原理：数学底座、Tokenizer、Transformer、预训练、对齐、推理与边界 | 中文知识点讲解 |
 | [`langchain_project/`](langchain_project/README.md) | LangChain / LangGraph 基础：工具循环、记忆、RAG、图编排、工程化 | Python 课时脚本 |
 | [`agent_skill_tutorial/`](agent_skill_tutorial/README.md) | 怎么写 Agent Skill：格式、触发、渐进式加载、可执行步骤 | 中文课时 + 离线脚本 |
 | [`mcp_tutorial/`](mcp_tutorial/README.md) | MCP 协议：Host / Client / Server、三大原语、传输、安全 | 中文课时 + 标准库实验 |
@@ -19,15 +21,71 @@
 
 ## 建议阅读顺序
 
-1. **先打底**：`langchain_project/`（模型、工具、Agent、RAG、LangGraph）。
-2. **再补能力包**：`agent_skill_tutorial/` → `mcp_tutorial/`。
-3. **再看外壳**：`deepagents_tutorial/`，对照阅读 `claude_code_tutorial/`。
-4. **再看知识检索进阶**：先 `graphrag_tutorial/`，再 `lightrag_tutorial/`。
-5. **最后串起来**：`面试整理/`，用前面各模块的实验当口述例子。
+1. **先懂学习机器**：`ml_principles/`（损失、梯度、线性模型、树、集成、聚类、PCA、反向传播）。
+2. **再懂大模型**：`llm_principles/`（下一词预测、Transformer、训练、对齐、推理）。若只想先跑通应用，也可后补。
+3. **再打应用底**：`langchain_project/`（模型、工具、Agent、RAG、LangGraph）。
+4. **再补能力包**：`agent_skill_tutorial/` → `mcp_tutorial/`。
+5. **再看外壳**：`deepagents_tutorial/`，对照阅读 `claude_code_tutorial/`。
+6. **再看知识检索进阶**：先 `graphrag_tutorial/`，再 `lightrag_tutorial/`。
+7. **最后串起来**：`面试整理/`，用前面各模块的实验当口述例子。
 
 ---
 
-## 1. LangChain / LangGraph 课时
+## 0. 机器学习原理
+
+路径：[`ml_principles/`](ml_principles/README.md)
+
+这一块回答 **经典机器学习算法怎么工作**。每一课都按三层来写：通俗解释它在干什么，数学上为什么成立，以及用 NumPy 怎样从头实现。覆盖线性回归、逻辑回归、正则化、kNN、朴素贝叶斯、决策树、随机森林与提升、SVM、聚类、PCA、EM、多层感知机和 Q-learning。
+
+| 课时 | 讲什么 |
+| --- | --- |
+| `01_学习地图与前置知识.md` | 机器学习任务定义、训练 / 预测、算法地图。 |
+| `02_数学底座.md` | 向量、概率、梯度、梯度下降。 |
+| `03_问题框架损失与评估.md` | 损失、指标、过拟合、交叉验证。 |
+| `04_线性回归.md` | MSE、正规方程、梯度下降。 |
+| `05_逻辑回归与分类.md` | sigmoid、交叉熵、softmax。 |
+| `06_正则化与特征.md` | Ridge、Lasso、标准化与编码。 |
+| `07_近邻与朴素贝叶斯.md` | kNN、贝叶斯定理、拉普拉斯平滑。 |
+| `08_决策树.md` | 熵、基尼、CART、剪枝。 |
+| `09_集成学习.md` | 随机森林、AdaBoost、GBDT。 |
+| `10_支持向量机.md` | 最大间隔、铰链损失、核技巧。 |
+| `11_聚类.md` | K-Means、层次聚类、DBSCAN。 |
+| `12_降维与表示.md` | PCA、SVD、t-SNE 直觉。 |
+| `13_概率模型与EM.md` | 隐变量、EM、高斯混合。 |
+| `14_神经网络与反向传播.md` | MLP、链式法则，接到 LLM 原理。 |
+| `15_强化学习入门.md` | MDP、Q-learning、策略梯度直觉。 |
+| `16_练习与检查清单.md` | 手推、重写实现、口述验收。 |
+
+学完应能：讲清每个核心算法的假设、损失和训练步骤，手推线性回归与逻辑回归的梯度，并用 NumPy 重写线性回归、K-Means 和 PCA。后面 `llm_principles/` 把同一套「损失 + 梯度 + 参数」推进到 Transformer。
+
+---
+
+## 1. LLM 底层原理
+
+路径：[`llm_principles/`](llm_principles/README.md)
+
+这一块回答 **模型内部怎么工作**。从数学底座和神经网络训练讲起，经过 Tokenizer、Attention、Transformer，再讲预训练、后训练、采样、推理服务和能力边界。目标是能把幻觉、上下文窗口、工具调用、温度这些应用层现象还原到机制，而不是只会调 API。
+
+| 课时 | 讲什么 |
+| --- | --- |
+| `01_学习地图与前置知识.md` | 八层知识地图、训练 / 推理两条路径、必须补齐的数学前置。 |
+| `02_神经网络与训练基础.md` | 张量、softmax、交叉熵、反向传播、Adam、残差与归一化。 |
+| `03_从语言模型到Attention.md` | n-gram、RNN、seq2seq 瓶颈，以及注意力为什么出现。 |
+| `04_Tokenizer与Embedding.md` | BPE、词表、特殊 token、chat template、位置编码。 |
+| `05_Transformer架构.md` | 缩放点积注意力、多头、因果掩码、FFN、decoder-only。 |
+| `06_预训练与Scaling.md` | 下一词预测、数据质量、缩放定律、并行训练。 |
+| `07_后训练与对齐.md` | SFT、RLHF、DPO、安全对齐、工具调用训练、推理模型。 |
+| `08_推理生成与采样.md` | 自回归、prefill / decode、KV cache、温度与上下文窗口。 |
+| `09_推理加速与服务.md` | FlashAttention、量化、连续批处理、PagedAttention、服务指标。 |
+| `10_现代架构变体.md` | GQA、MoE、长上下文、MLA、多模态入口。 |
+| `11_能力边界与可解释性.md` | 上下文学习、幻觉、评测、RAG / 工具分别补哪块短板。 |
+| `12_练习与检查清单.md` | 手推、读配置、分层判断、口述验收。 |
+
+学完应能：手推注意力，画出一层 Transformer，分清预训练 / SFT / 偏好对齐，并解释 KV cache、采样和幻觉。后面各模块默认把模型当成黑盒；这一块负责打开黑盒。
+
+---
+
+## 2. LangChain / LangGraph 课时
 
 路径：[`langchain_project/`](langchain_project/README.md)
 
@@ -47,7 +105,7 @@
 
 ---
 
-## 2. Agent Skill 教程
+## 3. Agent Skill 教程
 
 路径：[`agent_skill_tutorial/`](agent_skill_tutorial/README.md)
 
@@ -68,7 +126,7 @@
 
 ---
 
-## 3. MCP 协议与动手实验
+## 4. MCP 协议与动手实验
 
 路径：[`mcp_tutorial/`](mcp_tutorial/README.md)
 
@@ -90,7 +148,7 @@
 
 ---
 
-## 4. Deep Agents 知识点
+## 5. Deep Agents 知识点
 
 路径：[`deepagents_tutorial/`](deepagents_tutorial/README.md)
 
@@ -114,7 +172,7 @@
 
 ---
 
-## 5. Claude Code 设计思想
+## 6. Claude Code 设计思想
 
 路径：[`claude_code_tutorial/`](claude_code_tutorial/README.md)
 
@@ -139,7 +197,7 @@
 
 ---
 
-## 6. GraphRAG 最小实验
+## 7. GraphRAG 最小实验
 
 路径：[`graphrag_tutorial/`](graphrag_tutorial/README.md)
 
@@ -158,7 +216,7 @@
 
 ---
 
-## 7. LightRAG 中文课时
+## 8. LightRAG 中文课时
 
 路径：[`lightrag_tutorial/`](lightrag_tutorial/README.md)
 
@@ -177,7 +235,7 @@
 
 ---
 
-## 8. 高级 AI Agent 架构师面试整理
+## 9. 高级 AI Agent 架构师面试整理
 
 路径：[`面试整理/`](面试整理/README.md)
 
@@ -203,6 +261,8 @@
 
 ## 各模块怎么互相衔接
 
+- `ml_principles/` 解释经典算法如何用损失和梯度从数据里学规律；`llm_principles/` 把同一套思想推进到神经网络和 Transformer。
+- `llm_principles/` 解释模型如何预测下一个 token；后面所有模块都建立在这个黑盒之上。
 - LangChain 的工具循环，是后面 Skill、MCP、Deep Agents、Claude Code 的共同内核。
 - Skill 管「这类任务怎么做」；MCP 管「能连到哪个外部系统」。
 - Deep Agents 和 Claude Code 都是 harness：前者可在 Python 里组装，后者是成品编码外壳。

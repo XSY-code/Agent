@@ -1,11 +1,12 @@
 # 高级 AI Agent 架构师 · 面试整理
 
-对照岗位：**高级 AI Agent 架构师**（杭州 · 西子杭风亿商技术服务有限公司 · 15-20K · 13 薪 · 3-5 年 · 本科）。
+对照岗位：**高级 AI Agent 架构师**（杭州 · 15-20K · 13 薪 · 3-5 年 · 本科）。
 
 本目录按 JD 拆成专题。每题给出：**考查点、参考答案、加分点、常见追问**。答案按「架构师口述」来写，面试时先给结论，再补 2～3 个落地细节。
 
 本仓库已有的学习材料可对照复习：
 
+- LLM 底层原理：`llm_principles/`
 - LangChain / LangGraph：`langchain_project/`
 - Deep Agents：`deepagents_tutorial/`
 - MCP：`mcp_tutorial/`

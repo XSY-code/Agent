@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>LLM 底层原理学习教程</title>
+  <style>
+@page {
+  size: A4;
+  margin: 16mm 15mm 18mm 15mm;
+  @bottom-center {
+    content: counter(page);
+    font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+    font-size: 9pt;
+    color: #6b7280;
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: #1f2933;
+  font-family: "Microsoft YaHei", "微软雅黑", "Noto Sans SC", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.62;
+}
+.cover {
+  page-break-after: always;
+  min-height: 250mm;
+  padding: 28mm 8mm 12mm;
+  position: relative;
+}
+.cover-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: #1f4e79;
+}
+.eyebrow {
+  letter-spacing: 0.28em;
+  color: #1f4e79;
+  font-size: 11pt;
+  margin: 0 0 18mm;
+}
+.cover h1 {
+  font-size: 28pt;
+  line-height: 1.25;
+  margin: 0 0 8px;
+  color: #12263a;
+}
+.cover .subtitle {
+  font-size: 13pt;
+  color: #3d4c5c;
+  margin: 0 0 16mm;
+}
+.meta {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8mm;
+}
+.meta th, .meta td {
+  text-align: left;
+  padding: 7px 0;
+  border-bottom: 1px solid #d9e2ec;
+  vertical-align: top;
+}
+.meta th {
+  width: 28%;
+  color: #52606d;
+  font-weight: 600;
+}
+.cover-note {
+  margin-top: 16mm;
+  color: #52606d;
+  font-size: 10pt;
+}
+.toc { page-break-after: always; }
+.toc h1 { margin-top: 0; }
+.toc-row {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #edf2f7;
+  color: inherit;
+  text-decoration: none;
+}
+.toc-kicker {
+  width: 88px;
+  flex: none;
+  color: #1f4e79;
+  font-weight: 700;
+}
+.chapter { page-break-before: always; }
+.kicker {
+  color: #1f4e79;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin: 0 0 4px;
+}
+h1 { font-size: 18pt; line-height: 1.35; margin: 0 0 12px; color: #12263a; }
+h2 { font-size: 13.5pt; margin: 14px 0 6px; color: #1f4e79; page-break-after: avoid; }
+h3 { font-size: 12pt; margin: 12px 0 6px; color: #243b53; page-break-after: avoid; }
+p, ul, ol, blockquote, table, pre { margin: 0 0 8px; }
+ul, ol { padding-left: 1.4em; }
+li { margin: 2px 0; }
+p, li { orphans: 3; widows: 3; }
+blockquote {
+  border-left: 3px solid #1f4e79;
+  padding: 4px 12px;
+  color: #334e68;
+  background: #f5f8fb;
+}
+a { color: #1f4e79; }
+code {
+  font-family: Consolas, "Cascadia Mono", "Microsoft YaHei", monospace;
+  font-size: 9.2pt;
+  background: #f0f4f8;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+pre {
+  background: #f7f9fb;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  padding: 10px 12px;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: auto;
+}
+pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 8.8pt;
+  line-height: 1.55;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.4pt;
+  page-break-inside: auto;
+}
+th, td {
+  border: 1px solid #d9e2ec;
+  padding: 6px 8px;
+  vertical-align: top;
+  text-align: left;
+}
+th { background: #e8eef4; color: #12263a; }
+tr { page-break-inside: avoid; }
+hr { border: 0; border-top: 1px solid #d9e2ec; margin: 16px 0; }
+.note {
+  background: #f5f8fb;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #334e68;
+}
+.math-inline, .math-display, .mathrm, .mop {
+  font-family: "Cambria Math", "Times New Roman", "Microsoft YaHei", serif;
+}
+.math-inline { white-space: nowrap; }
+.math-display {
+  display: block;
+  text-align: center;
+  margin: 10px 0 12px;
+  font-size: 12.5pt;
+  line-height: 1.8;
+  page-break-inside: avoid;
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1.15;
+}
+.frac .num {
+  border-bottom: 1px solid currentColor;
+  padding: 0 5px 1px;
+}
+.frac .den { padding: 1px 5px 0; }
+.sqrt { white-space: nowrap; }
+.sqrt-mark { margin-right: 1px; }
+.sqrt-body {
+  border-top: 1px solid currentColor;
+  padding: 0 2px;
+}
+.hat { position: relative; }
+.hat::before {
+  content: "^";
+  position: absolute;
+  left: 0.15em;
+  top: -0.7em;
+  font-size: 0.8em;
+}
+sub, sup { font-size: 0.75em; }
+</style>
+</head>
+<body>
+  <section class="cover">
+    <div class="cover-bar"></div>
+    <p class="eyebrow">A G E N T 学 习 资 料</p>
+    <h1>LLM 底层原理学习教程</h1>
+    <p class="subtitle">从下一词预测到 Transformer、训练、对齐与推理</p>
+    <table class="meta">
+      <tr><th>来源目录</th><td>llm_principles</td></tr>
+      <tr><th>内容构成</th><td>教程索引 + 第 1–12 课</td></tr>
+      <tr><th>学习目标</th><td>能把幻觉、上下文窗口、工具调用、温度还原到模型机制</td></tr>
+      <tr><th>整理日期</th><td>2026-12-27</td></tr>
+    </table>
+    <p class="cover-note">讲解用中文。每一课按必须掌握、建议掌握、了解即可分层。本仓库其他模块默认把 LLM 当成会预测下一个 token 的黑盒；本教程专门打开这个黑盒。</p>
+  </section>
+  <section class="toc" id="toc">
+    <h1>目录</h1>
+    <a class="toc-row" href="#readme"><span class="toc-kicker">教程索引</span><span class="toc-title">学习 LLM 底层原理</span></a>
+<a class="toc-row" href="#lesson-01"><span class="toc-kicker">第 1 课</span><span class="toc-title">第 1 课：学习地图与前置知识</span></a>
+<a class="toc-row" href="#lesson-02"><span class="toc-kicker">第 2 课</span><span class="toc-title">第 2 课：神经网络与训练基础</span></a>
+<a class="toc-row" href="#lesson-03"><span class="toc-kicker">第 3 课</span><span class="toc-title">第 3 课：从语言模型到 Attention</span></a>
+<a class="toc-row" href="#lesson-04"><span class="toc-kicker">第 4 课</span><span class="toc-title">第 4 课：Tokenizer 与 Embedding</span></a>
+<a class="toc-row" href="#lesson-05"><span class="toc-kicker">第 5 课</span><span class="toc-title">第 5 课：Transformer 架构</span></a>
+<a class="toc-row" href="#lesson-06"><span class="toc-kicker">第 6 课</span><span class="toc-title">第 6 课：预训练与 Scaling</span></a>
+<a class="toc-row" href="#lesson-07"><span class="toc-kicker">第 7 课</span><span class="toc-title">第 7 课：后训练与对齐</span></a>
+<a class="toc-row" href="#lesson-08"><span class="toc-kicker">第 8 课</span><span class="toc-title">第 8 课：推理、生成与采样</span></a>
+<a class="toc-row" href="#lesson-09"><span class="toc-kicker">第 9 课</span><span class="toc-title">第 9 课：推理加速与服务</span></a>
+<a class="toc-row" href="#lesson-10"><span class="toc-kicker">第 10 课</span><span class="toc-title">第 10 课：现代架构变体</span></a>
+<a class="toc-row" href="#lesson-11"><span class="toc-kicker">第 11 课</span><span class="toc-title">第 11 课：能力边界与可解释性</span></a>
+<a class="toc-row" href="#lesson-12"><span class="toc-kicker">第 12 课</span><span class="toc-title">第 12 课：练习与检查清单</span></a>
+  </section>
+  
+<section class="chapter" id="readme">
+  <p class="kicker">教程索引</p>
+  <h1>学习 LLM 底层原理</h1>
+  <p>本教程整理<strong>深入理解大语言模型（LLM）底层原理</strong>需要掌握的知识点。目标不是会调 API，而是能从数学、网络结构、训练、对齐、推理一路讲到「模型为什么会这样表现」。</p>
+<p>讲解用中文。每一课按「必须掌握 / 建议掌握 / 了解即可」分层，方便你按深度取舍。本仓库其他模块默认把 LLM 当成会预测下一个 token 的黑盒；本教程专门打开这个黑盒。</p>
+<h2>学习目标</h2>
+<p>学完后你应该能够：</p>
+<ol>
+<li>用自己的话讲清：LLM 本质是在做条件概率 <span class="math-inline">P(<span class="mathrm">下一个 token</span>∣<span class="mathrm">上文</span>)</span>，以及这个目标如何决定它的能力与局限。</li>
+<li>从向量、矩阵、梯度、交叉熵讲到反向传播，并说明训练为什么能让参数变好。</li>
+<li>手推缩放点积注意力，说清 Q/K/V、多头、因果掩码、位置编码各自解决什么问题。</li>
+<li>画出 decoder-only Transformer 的一层，并指出残差、归一化、FFN、RoPE 在现代模型里的常见写法。</li>
+<li>分清预训练、SFT、偏好对齐（RLHF / DPO 等）各自改的是什么，以及数据质量为什么比堆参数更关键。</li>
+<li>解释推理时的 prefill / decode、KV cache、采样参数、量化，以及为什么长上下文又贵又容易丢信息。</li>
+<li>把底层原理对上应用层现象：幻觉、上下文窗口、工具调用、RAG、温度、评测。</li>
+</ol>
+<h2>建议学习顺序</h2>
+<table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>文件</th>
+<th>内容</th>
+<th>建议先复习</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><a href="#readme">README.md</a></td>
+<td>教程索引与知识地图（本文件）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td><a href="#lesson-01">01_学习地图与前置知识.md</a></td>
+<td>整条链路、三层深度、数学与编程前置</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="#lesson-02">02_神经网络与训练基础.md</a></td>
+<td>张量、前向、损失、反向传播、优化器</td>
+<td>01</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="#lesson-03">03_从语言模型到Attention.md</a></td>
+<td>n-gram、RNN、seq2seq、注意力的由来</td>
+<td>02</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="#lesson-04">04_Tokenizer与Embedding.md</a></td>
+<td>BPE、词表、特殊 token、嵌入与位置</td>
+<td>02、03</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="#lesson-05">05_Transformer架构.md</a></td>
+<td>自注意力、多头、FFN、残差、decoder-only</td>
+<td>03、04</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="#lesson-06">06_预训练与Scaling.md</a></td>
+<td>下一词预测、数据、并行训练、缩放定律</td>
+<td>05</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="#lesson-07">07_后训练与对齐.md</a></td>
+<td>SFT、奖励模型、RLHF、DPO、推理模型</td>
+<td>06</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="#lesson-08">08_推理生成与采样.md</a></td>
+<td>自回归解码、KV cache、温度与采样</td>
+<td>05、07</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="#lesson-09">09_推理加速与服务.md</a></td>
+<td>FlashAttention、量化、批处理、服务指标</td>
+<td>08</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="#lesson-10">10_现代架构变体.md</a></td>
+<td>GQA、MoE、长上下文、MLA、多模态入口</td>
+<td>05、09</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="#lesson-11">11_能力边界与可解释性.md</a></td>
+<td>上下文学习、幻觉、评测、可解释性</td>
+<td>06–10</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="#lesson-12">12_练习与检查清单.md</a></td>
+<td>综合练习、口述题、自检清单</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>每一课的结构相同：本课目标 → 知识点分层 → 讲解 → 和本仓库的对照 → 小结 → 小练习。</p>
+<h2>前置知识</h2>
+<p>开始前建议已经具备：</p>
+<ul>
+<li>高中到大学低年级的线性代数直觉：向量、矩阵乘法、点积。</li>
+<li>导数和链式法则的基本概念。不会手算复杂积分也可以学，但要能接受「梯度指向损失上升最快的方向」。</li>
+<li>会读一点 Python。第 2、5 课的伪代码不依赖特定框架。</li>
+</ul>
+<p>如果数学偏弱，先把第 1、2 课的「必须掌握」过一遍，再进入 Transformer。不要跳过损失和梯度，否则后面的训练、对齐、采样都会变成口诀。</p>
+<h2>知识地图：要深入，至少打通这 8 层</h2>
+<p>把 LLM 想成一条从左到右的流水线。每一层都有「它解决什么问题」和「你必须能讲清的机制」。</p>
+<pre><code>文本
+  → Tokenizer（切成 token id）
+  → Embedding + 位置（变成向量序列）
+  → N 层 Transformer（注意力混合信息，FFN 做非线性变换）
+  → LM Head（每个位置输出词表上的 logits）
+  → Softmax / 采样（得到下一个 token）
+  → 把新 token 接回上文，循环直到结束
+</code></pre>
+<p>训练时走同一条前向，再用交叉熵和反向传播改参数。对齐阶段通常不再从零训练，而是在预训练模型上继续改行为。推理阶段参数冻结，只反复做「预测下一个 token」。</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>你要真正懂的问题</th>
+<th>对应课时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. 问题定义</td>
+<td>语言建模是什么；LLM 和搜索、数据库、规则系统差在哪</td>
+<td>01、03</td>
+</tr>
+<tr>
+<td>1. 学习机器</td>
+<td>参数、损失、梯度、反向传播、优化器</td>
+<td>02</td>
+</tr>
+<tr>
+<td>2. 序列与注意力</td>
+<td>为什么 RNN 不够；注意力如何让任意两个位置直接交互</td>
+<td>03</td>
+</tr>
+<tr>
+<td>3. 离散到连续</td>
+<td>文本如何变成 id 和向量；切词错误如何变成模型错误</td>
+<td>04</td>
+</tr>
+<tr>
+<td>4. 主干网络</td>
+<td>Transformer 一层里每一步在算什么</td>
+<td>05、10</td>
+</tr>
+<tr>
+<td>5. 预训练</td>
+<td>数据、目标函数、算力、并行、缩放定律</td>
+<td>06</td>
+</tr>
+<tr>
+<td>6. 后训练</td>
+<td>模型如何从「续写网页」变成「听指令、守偏好」</td>
+<td>07</td>
+</tr>
+<tr>
+<td>7. 推理系统</td>
+<td>生成为什么慢；KV cache、量化、批处理在省什么</td>
+<td>08、09</td>
+</tr>
+<tr>
+<td>8. 行为与边界</td>
+<td>上下文学习、幻觉、评测、可解释性能说到哪一步</td>
+<td>11</td>
+</tr>
+</tbody>
+</table>
+<p>应用层的 Prompt、RAG、Agent、工具调用，都建立在第 7、8 层之上：它们改变的是<strong>喂给模型的上下文和外围循环</strong>，并不改模型内部的下一词预测。本仓库的 LangChain、MCP、Deep Agents 教程讲的是这一层外壳。</p>
+<h2>知识点分层总表</h2>
+<p>下面按「深入理解底层原理」的标准分层。面试或自学时，先保证「必须掌握」能口述，再补「建议掌握」。</p>
+<h3>一、数学与机器学习底座</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>深度</th>
+<th>课时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>向量、矩阵乘法、点积、范数</td>
+<td>必须</td>
+<td>01、02</td>
+</tr>
+<tr>
+<td>概率、条件概率、最大似然</td>
+<td>必须</td>
+<td>01、03、06</td>
+</tr>
+<tr>
+<td>熵、交叉熵、KL 散度、困惑度</td>
+<td>必须</td>
+<td>02、06</td>
+</tr>
+<tr>
+<td>导数、梯度、链式法则</td>
+<td>必须</td>
+<td>02</td>
+</tr>
+<tr>
+<td>反向传播与计算图</td>
+<td>必须</td>
+<td>02</td>
+</tr>
+<tr>
+<td>SGD / Adam / 学习率 / batch</td>
+<td>必须</td>
+<td>02</td>
+</tr>
+<tr>
+<td>过拟合、正则、归一化</td>
+<td>建议</td>
+<td>02</td>
+</tr>
+<tr>
+<td>特征值、SVD、信息论细节</td>
+<td>了解</td>
+<td>01</td>
+</tr>
+</tbody>
+</table>
+<h3>二、表示与序列建模</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>深度</th>
+<th>课时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语言模型：<span class="math-inline">P(x<sub>t</sub>∣x<sub>&lt;t</sub>)</span></td>
+<td>必须</td>
+<td>03、06</td>
+</tr>
+<tr>
+<td>one-hot、分布式表示、embedding</td>
+<td>必须</td>
+<td>04</td>
+</tr>
+<tr>
+<td>RNN / LSTM 的梯度问题</td>
+<td>建议</td>
+<td>03</td>
+</tr>
+<tr>
+<td>seq2seq 与注意力的起源</td>
+<td>必须</td>
+<td>03</td>
+</tr>
+<tr>
+<td>BPE / WordPiece / Unigram / byte-level</td>
+<td>必须</td>
+<td>04</td>
+</tr>
+<tr>
+<td>特殊 token、chat template</td>
+<td>必须</td>
+<td>04、07</td>
+</tr>
+<tr>
+<td>绝对位置、相对位置、RoPE、ALiBi</td>
+<td>必须</td>
+<td>04、05、10</td>
+</tr>
+</tbody>
+</table>
+<h3>三、Transformer 主干</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>深度</th>
+<th>课时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>缩放点积注意力公式与直觉</td>
+<td>必须</td>
+<td>05</td>
+</tr>
+<tr>
+<td>Q、K、V 分别是什么</td>
+<td>必须</td>
+<td>05</td>
+</tr>
+<tr>
+<td>多头注意力</td>
+<td>必须</td>
+<td>05</td>
+</tr>
+<tr>
+<td>因果掩码（只能看左边）</td>
+<td>必须</td>
+<td>05</td>
+</tr>
+<tr>
+<td>FFN / MLP 块</td>
+<td>必须</td>
+<td>05</td>
+</tr>
+<tr>
+<td>残差连接、Pre-LN / RMSNorm</td>
+<td>必须</td>
+<td>05</td>
+</tr>
+<tr>
+<td>encoder-decoder vs decoder-only</td>
+<td>必须</td>
+<td>05</td>
+</tr>
+<tr>
+<td>参数量怎么估</td>
+<td>建议</td>
+<td>05、06</td>
+</tr>
+<tr>
+<td>FlashAttention 在算什么、省什么</td>
+<td>建议</td>
+<td>09</td>
+</tr>
+</tbody>
+</table>
+<h3>四、训练</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>深度</th>
+<th>课时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>下一词预测与 teacher forcing</td>
+<td>必须</td>
+<td>06</td>
+</tr>
+<tr>
+<td>语料清洗、去重、配比、污染</td>
+<td>必须</td>
+<td>06</td>
+</tr>
+<tr>
+<td>缩放定律、Chinchilla 直觉</td>
+<td>必须</td>
+<td>06</td>
+</tr>
+<tr>
+<td>混合精度、梯度累积、checkpointing</td>
+<td>建议</td>
+<td>06</td>
+</tr>
+<tr>
+<td>数据并行 / 张量并行 / 流水线并行 / ZeRO</td>
+<td>建议</td>
+<td>06</td>
+</tr>
+<tr>
+<td>MoE 的路由与负载</td>
+<td>建议</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<h3>五、后训练与对齐</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>深度</th>
+<th>课时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预训练模型 vs 指令模型</td>
+<td>必须</td>
+<td>07</td>
+</tr>
+<tr>
+<td>SFT 的数据格式与损失掩码</td>
+<td>必须</td>
+<td>07</td>
+</tr>
+<tr>
+<td>奖励模型、RLHF、PPO 在做什么</td>
+<td>必须</td>
+<td>07</td>
+</tr>
+<tr>
+<td>DPO 为什么能绕开显式奖励模型</td>
+<td>建议</td>
+<td>07</td>
+</tr>
+<tr>
+<td>拒绝采样、宪法式约束、安全对齐</td>
+<td>建议</td>
+<td>07</td>
+</tr>
+<tr>
+<td>推理模型与测试时计算</td>
+<td>建议</td>
+<td>07、11</td>
+</tr>
+</tbody>
+</table>
+<h3>六、推理与系统</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>深度</th>
+<th>课时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自回归生成、停止条件</td>
+<td>必须</td>
+<td>08</td>
+</tr>
+<tr>
+<td>greedy / temperature / top-k / top-p</td>
+<td>必须</td>
+<td>08</td>
+</tr>
+<tr>
+<td>prefill 与 decode、KV cache</td>
+<td>必须</td>
+<td>08</td>
+</tr>
+<tr>
+<td>上下文窗口、截断、中间迷失</td>
+<td>必须</td>
+<td>08、11</td>
+</tr>
+<tr>
+<td>量化（INT8 / INT4）的收益与代价</td>
+<td>建议</td>
+<td>09</td>
+</tr>
+<tr>
+<td>连续批处理、PagedAttention</td>
+<td>建议</td>
+<td>09</td>
+</tr>
+<tr>
+<td>投机解码、前缀缓存</td>
+<td>了解</td>
+<td>09</td>
+</tr>
+<tr>
+<td>TTFT、TPOT、吞吐、显存账</td>
+<td>建议</td>
+<td>09</td>
+</tr>
+</tbody>
+</table>
+<h3>七、能力、评测与边界</h3>
+<table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>深度</th>
+<th>课时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上下文学习（in-context learning）</td>
+<td>必须</td>
+<td>11</td>
+</tr>
+<tr>
+<td>幻觉的成因与应用层对策</td>
+<td>必须</td>
+<td>11</td>
+</tr>
+<tr>
+<td>基准测试能说明什么、不能说明什么</td>
+<td>必须</td>
+<td>11</td>
+</tr>
+<tr>
+<td>工具调用为何仍是生成 token</td>
+<td>必须</td>
+<td>11</td>
+</tr>
+<tr>
+<td>探测、注意力可视化、回路、稀疏自编码器</td>
+<td>了解</td>
+<td>11</td>
+</tr>
+<tr>
+<td>多模态：图像如何变成 token</td>
+<td>了解</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
+<h2>建议投入</h2>
+<p>按「能讲清机制」而不是「能默写论文」来估：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>课时</th>
+<th>建议用时</th>
+<th>验收标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>打底</td>
+<td>01–02</td>
+<td>3–5 天</td>
+<td>能讲清损失、梯度、反向传播</td>
+</tr>
+<tr>
+<td>进入模型</td>
+<td>03–05</td>
+<td>5–7 天</td>
+<td>能手推注意力，能画一层 Transformer</td>
+</tr>
+<tr>
+<td>训练与对齐</td>
+<td>06–07</td>
+<td>4–6 天</td>
+<td>能分清预训练 / SFT / 偏好对齐</td>
+</tr>
+<tr>
+<td>推理与边界</td>
+<td>08–11</td>
+<td>4–6 天</td>
+<td>能解释 KV cache、采样、幻觉、评测</td>
+</tr>
+<tr>
+<td>串讲</td>
+<td>12</td>
+<td>1–2 天</td>
+<td>对着检查清单口述，卡住处回对应课</td>
+</tr>
+</tbody>
+</table>
+<p>如果每天 1.5～2 小时，大约 3～4 周可以走完第一遍。第二遍建议对着一个开源小模型（例如能在本地跑的 0.5B～3B）看配置：<code>n_layers</code>、<code>n_heads</code>、<code>hidden_size</code>、<code>vocab_size</code>、<code>rope_theta</code>，把数字对回第 5、8、10 课。</p>
+<h2>推荐对照材料</h2>
+<p>按课时选用，不必一次读完：</p>
+<ul>
+<li>第 2 课：3Blue1Brown 的神经网络系列；任意一本深度学习入门里「反向传播」一章。</li>
+<li>第 3、5 课：Alammar 的 <em>The Illustrated Transformer</em>；Vaswani et al., <em>Attention Is All You Need</em>（2017）。</li>
+<li>第 4 课：Hugging Face 的 tokenizer 文档；Sennrich et al. 的 BPE 论文可作选读。</li>
+<li>第 6 课：Kaplan et al. 缩放定律；Hoffmann et al. Chinchilla；任意一篇 LLaMA / Qwen 技术报告的训练章节。</li>
+<li>第 7 课：InstructGPT 论文；DPO 论文；你正在用的模型的 chat template 说明。</li>
+<li>第 8、9 课：vLLM / FlashAttention 的介绍文章；模型推理框架文档里的 KV cache、量化章节。</li>
+<li>第 10 课：GQA 论文；Mixtral / DeepSeek-MoE 技术报告；RoPE / YaRN 说明。</li>
+<li>第 11 课：你关心的基准（MMLU、GSM8K、HumanEval、Arena）的评测说明，重点看它测什么、不测什么。</li>
+</ul>
+<p>论文只要求读「问题、方法直觉、关键结论」。公式推不动时，先回到本教程对应课，再回头看论文。</p>
+<h2>目录结构</h2>
+<pre><code>llm_principles/
+├── README.md
+├── 01_学习地图与前置知识.md
+├── 02_神经网络与训练基础.md
+├── 03_从语言模型到Attention.md
+├── 04_Tokenizer与Embedding.md
+├── 05_Transformer架构.md
+├── 06_预训练与Scaling.md
+├── 07_后训练与对齐.md
+├── 08_推理生成与采样.md
+├── 09_推理加速与服务.md
+├── 10_现代架构变体.md
+├── 11_能力边界与可解释性.md
+└── 12_练习与检查清单.md
+</code></pre>
+<p>本教程以知识点讲解为主。动手练习以口述、手推、对照开源配置为主；若要写代码验证注意力或 tokenizer，用本机已有的 Python 即可。</p>
+<h2>和现有目录的关系</h2>
+<ul>
+<li>本目录回答「模型内部怎么工作」。</li>
+<li><code>langchain_project/</code> 把模型当成可调用组件，讲工具循环、记忆、RAG。</li>
+<li><code>面试整理/04_LLM_Prompt_FunctionCalling.md</code> 是应用层口述稿；本教程补的是那些答案背后的机制。</li>
+<li><code>claude_code_tutorial/</code>、<code>deepagents_tutorial/</code> 里的上下文窗口、压缩、按需加载，都能在第 8、11 课找到底层原因。</li>
+<li>父目录 <code>.env</code> 只影响你调用现成模型，不影响本教程的原理阅读。</li>
+</ul>
+<p>读完本教程再回头看 Agent，会更容易判断：哪些问题该改提示词和检索，哪些问题受限于模型本身的训练与推理方式。</p>
+</section>
+
+<section class="chapter" id="lesson-01">
+  <p class="kicker">第 1 课</p>
+  <h1>第 1 课：学习地图与前置知识</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>说清楚「深入理解 LLM 底层原理」到底要打通哪几层。</li>
+<li>建立一条从文本到下一个 token 的完整链路。</li>
+<li>列出必须补齐的数学、概率和编程前置，并知道哪些可以边学边补。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>LLM 的任务定义；训练 / 推理两条路径；本教程 8 层地图；向量、矩阵乘法、条件概率、交叉熵的直觉</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>最大似然；为什么「会聊天」不等于「内部有知识库」</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>测度论、泛函分析、完整信息论证明</td>
+</tr>
+</tbody>
+</table>
+<h2>1.1 先把问题定义说准</h2>
+<p>大语言模型做的事情可以收成一句话：</p>
+<p><strong>根据已经出现的 token，预测下一个 token 的概率分布。</strong></p>
+<p>写成公式：</p>
+<p><div class="math-display">P(x<sub>1</sub>,x<sub>2</sub>,…,x<sub>T</sub>)=<span class="mop">∏</span><sub>t=1</sub><sup>T</sup>P(x<sub>t</sub>∣x<sub>1</sub>,…,x<sub>t-1</sub>)</div></p>
+<p>训练时，模型看到大量文本，调整参数，让真实下一个 token 的概率尽量高。推理时，参数固定，模型反复做同一件事：看上文 → 给出词表上每个候选的分数 → 选出一个 token → 接到上文后面。</p>
+<p>这件事看起来简单，却推出了后面几乎所有现象：</p>
+<ul>
+<li>它没有单独的「事实数据库」。事实如果出现，是因为训练数据里的统计规律被压进了参数，或因为你把材料放进了上下文。</li>
+<li>它一次只保证「下一个 token 像不像训练分布」，不保证「整段话在世界上为真」。</li>
+<li>上下文窗口有限，因为注意力和 KV cache 都随长度增长。</li>
+<li>工具调用、JSON、代码，本质上仍是按格式生成 token，再由外部程序解释。</li>
+</ul>
+<p>所以，深入理解底层原理，不是去背更多产品名词，而是能把应用层现象还原到这条生成链路上。</p>
+<h2>1.2 训练路径和推理路径</h2>
+<p>同一套网络，两种用法：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>训练</th>
+<th>推理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参数</td>
+<td>被梯度更新</td>
+<td>冻结</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>大批文本，通常整段并行算损失</td>
+<td>当前对话 / 提示词</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>损失值，用来改参数</td>
+<td>下一个 token 或一段生成</td>
+</tr>
+<tr>
+<td>关键资源</td>
+<td>算力、数据、并行策略</td>
+<td>显存、KV cache、延迟、吞吐</td>
+</tr>
+<tr>
+<td>你常听到的词</td>
+<td>预训练、SFT、RLHF、学习率</td>
+<td>temperature、流式输出、量化、vLLM</td>
+</tr>
+</tbody>
+</table>
+<p>后面每一课都会反复用到这张表。很多人把「微调」和「提示词」混在一起：微调改参数；提示词只改这一次推理的上文。</p>
+<h2>1.3 八层地图，以及每层的验收问题</h2>
+<p>学的时候不要按名词堆，按问题验收：</p>
+<ol>
+<li><strong>问题定义</strong>：LLM 在优化什么？它为什么会一本正经地续写？</li>
+<li><strong>学习机器</strong>：损失下降时，参数到底在怎样被改？</li>
+<li><strong>序列与注意力</strong>：一个位置如何读取另一个位置的信息？</li>
+<li><strong>离散到连续</strong>：<code>"unbelievable"</code> 为什么可能被切成好几段？切错了会怎样？</li>
+<li><strong>主干网络</strong>：一层 Transformer 里，注意力和 FFN 各干什么？</li>
+<li><strong>预训练</strong>：同样是 Transformer，为什么数据量和训练 token 数决定上限？</li>
+<li><strong>后训练</strong>：为什么预训练模型会续写网页，而对话模型会回答问题？</li>
+<li><strong>推理与边界</strong>：为什么第一个 token 慢、后面相对快？为什么长文档会「中间记不住」？</li>
+</ol>
+<p>第 12 课的检查清单就是按这些验收问题写的。</p>
+<h2>1.4 数学前置：你真正要用到的部分</h2>
+<p>不必先成为数学系学生。下面这些要达到「看见公式能讲出它在干什么」。</p>
+<h3>向量与矩阵</h3>
+<ul>
+<li><strong>向量</strong>：一串数字，可看成空间中的一个点或一个方向。token 进入模型后，就是一个向量。</li>
+<li><strong>维度</strong>：向量有多长。隐藏层维度 <code>hidden_size</code> / <code>d_model</code> 常见为 2048、4096、8192。</li>
+<li><strong>点积</strong>：对应位置相乘再相加。注意力里用点积衡量「这个查询和那个键有多匹配」。</li>
+<li><strong>矩阵乘法</strong>：一次完成很多点积。一层网络的主体就是矩阵乘。</li>
+<li><strong>范数</strong>：向量长度。归一化、梯度裁剪都会用到。</li>
+</ul>
+<p>你要能接受：模型内部几乎全是「把向量乘矩阵，再做非线性」。所谓理解语义，是这些向量在高维空间里形成的几何关系。</p>
+<h3>概率</h3>
+<ul>
+<li><strong>概率分布</strong>：所有候选的概率非负，加起来等于 1。模型最后对词表做 softmax，得到的就是下一个 token 的分布。</li>
+<li><strong>条件概率</strong>：<span class="math-inline">P(A∣B)</span> 表示已知 B 之后 A 的概率。语言建模全是条件概率。</li>
+<li><strong>最大似然</strong>：让训练数据在模型眼里的概率尽量大。对语言模型，这等价于让交叉熵尽量小。</li>
+</ul>
+<h3>损失与信息</h3>
+<ul>
+<li><strong>交叉熵</strong>：真实下一个 token 的概率越低，损失越大。</li>
+<li><strong>困惑度（perplexity）</strong>：交叉熵的指数形式，可粗理解为「模型平均在多少个候选里犹豫」。越低通常越好，但不能单独代表会聊天、会推理。</li>
+</ul>
+<h3>微积分</h3>
+<ul>
+<li><strong>导数</strong>：某个量变一点，损失变多少。</li>
+<li><strong>梯度</strong>：所有参数的导数组成的向量，指向损失上升最快的方向。训练时沿负梯度走。</li>
+<li><strong>链式法则</strong>：复合函数求导。反向传播就是把链式法则在计算图上高效地算一遍。</li>
+</ul>
+<p>第 2 课会把这些落到一张最小网络上。现在只要求你知道：没有梯度和损失，就没有「训练」。</p>
+<h2>1.5 编程与实验前置</h2>
+<p>原理学习可以先不动手训练大模型，但建议具备：</p>
+<ul>
+<li>能读懂几十行 Python：循环、函数、列表 / 字典。</li>
+<li>知道数组 / 张量有形状（shape），例如 <code>(batch, seq_len, hidden)</code>。</li>
+<li>知道 GPU 擅长并行矩阵乘，显存决定能放下多大的模型和多长的上下文。</li>
+</ul>
+<p>如果以后要做最小实验，优先验证这些，而不是一上来就训 7B：</p>
+<ol>
+<li>手写 softmax 和交叉熵。</li>
+<li>手写单头缩放点积注意力。</li>
+<li>用现成 tokenizer 看一句话被切成哪些 id。</li>
+<li>打开一个小模型的 <code>config.json</code>，把 <code>num_hidden_layers</code>、<code>num_attention_heads</code>、<code>hidden_size</code>、<code>vocab_size</code> 对回公式。</li>
+</ol>
+<h2>1.6 常见误区</h2>
+<ul>
+<li><strong>把 LLM 当成搜索引擎。</strong> 搜索引擎检索已有文档；LLM 是按参数和上文生成。检索可以外挂，那是 RAG，不是模型内部自带。</li>
+<li><strong>把参数量当成唯一指标。</strong> 数据质量、训练 token 数、后训练、推理设置同样决定表现。</li>
+<li><strong>把注意力权重直接当成「模型在想什么」。</strong> 注意力是信息混合的一种机制，可解释性远没有这么直接。第 11 课会讲边界。</li>
+<li><strong>跳过 tokenizer 和位置编码。</strong> 很多「模型突然变笨」的问题出在切词、特殊 token、超长截断，而不在玄学提示词。</li>
+<li><strong>只学应用框架。</strong> 会调 LangChain 不等于理解模型。框架解决编排；模型解决条件生成。</li>
+</ul>
+<h2>1.7 和本仓库的对照</h2>
+<ul>
+<li><code>langchain_project/02_core</code> 里的 <code>invoke</code> / <code>stream</code>，对应本课的推理路径。</li>
+<li><code>面试整理/04_LLM_Prompt_FunctionCalling.md</code> 的 Q1 是应用层口述；本课要求你能补上「条件概率 + 参数 + 上下文」这三句。</li>
+<li>后面 Agent 教程里的「模型决定是否调用工具」，在底层仍是：在当前上下文下，生成工具调用格式的 token 概率变高了。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>LLM 的核心任务是预测下一个 token 的条件概率。</li>
+<li>训练改参数，推理用参数；提示词、RAG、工具都不改预训练权重，除非你显式微调。</li>
+<li>深入理解要打通数学底座、表示、Transformer、训练、对齐、推理、行为边界。</li>
+<li>数学上先抓住向量、矩阵乘、条件概率、交叉熵、梯度这五件事。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>用不超过五句话，向没学过机器学习的同事解释 LLM 在做什么。必须出现「上文」和「下一个 token」。</li>
+<li>判断下列操作改的是参数、上下文，还是解码策略：改 system prompt；SFT；把 temperature 从 0 调到 0.8；RAG 塞进三段资料；把模型从 FP16 量化到 INT4。</li>
+<li>打开任意一个你能访问的开源模型配置，抄下 <code>hidden_size</code>、<code>num_hidden_layers</code>、<code>num_attention_heads</code>、<code>vocab_size</code>。先不解释，第 5 课再回来算。</li>
+<li>列出你目前最不熟的两块：数学、注意力、训练、对齐、推理。后面按这个顺序补，不要平均用力。</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-02">
+  <p class="kicker">第 2 课</p>
+  <h1>第 2 课：神经网络与训练基础</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>把「模型」还原成：带参数的函数 + 损失 + 用梯度更新参数。</li>
+<li>说清前向传播、损失、反向传播、优化器各自做什么。</li>
+<li>理解交叉熵为什么适合分类和下一个 token 预测。</li>
+<li>认识学习率、batch、过拟合这些训练时真正会碰到的概念。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>张量形状；线性层 + 激活；softmax；交叉熵；梯度下降；反向传播直觉；SGD 与 Adam</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>初始化、归一化、dropout、梯度裁剪、学习率日程</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>二阶优化、复杂的泛化理论证明</td>
+</tr>
+</tbody>
+</table>
+<h2>2.1 模型就是带参数的函数</h2>
+<p>忽略所有工程细节，神经网络是：</p>
+<p><div class="math-display"><span class="hat">y</span>=f<sub>θ</sub>(x)</div></p>
+<ul>
+<li><span class="math-inline">x</span>：输入。对 LLM 来说，是 token id 序列。</li>
+<li><span class="math-inline">θ</span>：参数，主要是各种矩阵和偏置。</li>
+<li><span class="math-inline"><span class="hat">y</span></span>：输出。对 LLM 来说，是每个位置上、词表大小那么长的一组分数（logits）。</li>
+</ul>
+<p>「学习」就是找一组 <span class="math-inline">θ</span>，让 <span class="math-inline">f<sub>θ</sub></span> 在训练数据上表现好。表现好不好，由损失函数衡量。</p>
+<p>一个最简单的层：</p>
+<p><div class="math-display">h=σ(Wx+b)</div></p>
+<ul>
+<li><span class="math-inline">W</span>、<span class="math-inline">b</span> 是参数。</li>
+<li><span class="math-inline">σ</span> 是激活函数，例如 ReLU、GELU、SiLU。没有非线性，多层线性变换仍等价于一层线性变换，模型表达力会严重受限。</li>
+</ul>
+<p>Transformer 里的 FFN / MLP 块，本质上就是「线性 → 激活 → 线性」。注意力负责混合不同位置的信息，FFN 负责对每个位置自己的向量做变换。</p>
+<h2>2.2 张量形状：读模型代码的第一把钥匙</h2>
+<p>深度学习里几乎所有数据都是张量。读 LLM 代码时，先看形状：</p>
+<table>
+<thead>
+<tr>
+<th>名字</th>
+<th>常见形状</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input_ids</code></td>
+<td><code>(batch, seq_len)</code></td>
+<td>每个样本一串 token id</td>
+</tr>
+<tr>
+<td>embedding 输出</td>
+<td><code>(batch, seq_len, hidden)</code></td>
+<td>每个 token 变成向量</td>
+</tr>
+<tr>
+<td>注意力分数</td>
+<td><code>(batch, heads, seq_len, seq_len)</code></td>
+<td>每个头里，位置两两之间的权重</td>
+</tr>
+<tr>
+<td>logits</td>
+<td><code>(batch, seq_len, vocab_size)</code></td>
+<td>每个位置对整个词表打分</td>
+</tr>
+</tbody>
+</table>
+<p>很多 bug 和性能问题，本质是形状对不上，或某个维度大到显存放不下。<code>seq_len</code> 特别关键：注意力的中间结果随长度平方增长，这是长上下文昂贵的根源之一。</p>
+<h2>2.3 从 logits 到概率：softmax</h2>
+<p>模型最后给出的是 logits，可正可负，还不是概率。softmax 把它变成分布：</p>
+<p><div class="math-display">p<sub>i</sub>=<span class="frac"><span class="num">e<sup>z<sub>i</sub></sup></span><span class="den"><span class="mop">∑</span><sub>j</sub>e<sup>z<sub>j</sub></sup></span></span></div></p>
+<p>性质：</p>
+<ul>
+<li>每个 <span class="math-inline">p<sub>i</sub>&gt;0</span>，总和为 1。</li>
+<li>logits 差得越大，概率越集中。</li>
+<li>实际实现会先减去最大值，避免指数溢出。这不改变结果。</li>
+</ul>
+<p>推理时的 temperature，就是在 softmax 前把 logits 除以 <span class="math-inline">T</span>。第 8 课细讲。这里先记住：softmax 是「打分 → 概率」的标准出口。</p>
+<h2>2.4 损失：交叉熵</h2>
+<p>语言模型在每个位置做词表上的分类：正确类别是真实的下一个 token。交叉熵损失为：</p>
+<p><div class="math-display">L=-<span class="mop">log</span>p(<span class="mathrm">真实 token</span>)</div></p>
+<p>真实 token 的概率越接近 1，损失越接近 0；概率越低，损失越大。对一个序列，通常把各个位置的损失平均起来。</p>
+<p>为什么不用均方误差？因为输出是类别分布，交叉熵直接对应最大似然：让训练文本出现的概率最大。</p>
+<p>一批数据上的平均交叉熵，再取指数，就是常说的困惑度：</p>
+<p><div class="math-display"><span class="mathrm">PPL</span>=e<sup>L</sup></div></p>
+<p>困惑度适合比较「续写是否更像训练分布」，不适合单独衡量对话是否有用、代码是否能跑。</p>
+<h2>2.5 梯度下降：参数怎样变好</h2>
+<p>有了损失，就可以问：每个参数朝哪边改一点，损失会下降？</p>
+<ol>
+<li>前向：用当前 <span class="math-inline">θ</span> 算出预测和损失。</li>
+<li>反向：算出梯度 <span class="math-inline">∇<sub>θ</sub>L</span>。</li>
+<li>更新：<span class="math-inline">θ←θ-η∇<sub>θ</sub>L</span>。</li>
+</ol>
+<p><span class="math-inline">η</span> 是学习率。太大，损失震荡甚至发散；太小，训练极慢。大模型训练几乎总是配合 warmup 和衰减：开头先把学习率升上去，后期再降下来。</p>
+<p>直觉上，负梯度是局部最陡的下坡方向。损失曲面极高维、非凸，所以训练不保证找到全局最优，但实践中能找到足够好的解。</p>
+<h2>2.6 反向传播</h2>
+<p>网络是很多层复合起来的。链式法则告诉我们：前面一层的梯度，等于后面传回来的梯度，乘上本层局部导数。</p>
+<p>反向传播做的就是：</p>
+<ul>
+<li>前向时保存必要的中间结果。</li>
+<li>从损失开始，一层层把梯度传回去。</li>
+<li>每个参数拿到自己的梯度后，再交给优化器更新。</li>
+</ul>
+<p>你不必每次手推完整 Transformer 的梯度，但必须建立这三点：</p>
+<ol>
+<li>没有前向，就没有损失。</li>
+<li>没有反向，参数不知道该怎么改。</li>
+<li>激活函数、归一化、残差，都会改变梯度流动是否顺畅。深层网络能训起来，和这些设计直接相关。</li>
+</ol>
+<p>训练显存很大，一部分就是因为反向需要中间激活。梯度检查点（gradient checkpointing）用重新计算换显存，第 6 课会再提到。</p>
+<h2>2.7 优化器：SGD、动量、Adam</h2>
+<ul>
+<li><strong>SGD</strong>：直接按负梯度更新。简单，但对学习率敏感。</li>
+<li><strong>动量</strong>：累积过去的梯度方向，减少来回震荡。</li>
+<li><strong>Adam / AdamW</strong>：为每个参数自适应调整步长，并通常带权重衰减。大模型预训练和微调里最常见。AdamW 把权重衰减和自适应更新拆开，实践中更稳。</li>
+</ul>
+<p>还要认识两个工程旋钮：</p>
+<ul>
+<li><strong>batch size</strong>：一次用多少样本估计梯度。更大的 batch 梯度更稳，但更吃显存；实际常用梯度累积，把多个小 batch 的梯度加起来再更新。</li>
+<li><strong>梯度裁剪</strong>：梯度过大时按比例缩小，防止一步迈爆。</li>
+</ul>
+<h2>2.8 泛化：训练损失低不等于真的会</h2>
+<ul>
+<li><strong>过拟合</strong>：训练集很好，新数据很差。模型记住了噪声或题目本身。</li>
+<li><strong>欠拟合</strong>：模型容量不够，或训练不足，训练集都做不好。</li>
+<li><strong>数据泄漏 / 基准污染</strong>：测试题出现在训练语料里，分数虚高。第 6、11 课会再谈。</li>
+</ul>
+<p>常用缓解手段：更多更好的数据、合适的模型规模、权重衰减、dropout（大模型预训练里不一定用）、早停、以及严格的数据去重。</p>
+<p>对 LLM 还要多记一句：预训练的目标是拟合大规模文本分布。它「记住」一些高频片段是可能的，所以评测必须防污染，应用必须防它把训练语料当答案背出来。</p>
+<h2>2.9 归一化、残差、初始化为什么重要</h2>
+<p>深层网络里，信号和梯度容易逐层放大或消失。现代 LLM 几乎都会用：</p>
+<ul>
+<li><strong>残差连接</strong>：<span class="math-inline">x+F(x)</span>，让信息和梯度有一条近路。</li>
+<li><strong>LayerNorm / RMSNorm</strong>：稳定每层激活的尺度。现在很多 LLM 用 RMSNorm，计算更简单。</li>
+<li><strong>合理初始化</strong>：让训练一开始激活和梯度不至于爆炸或消失。</li>
+</ul>
+<p>这些不是装饰。没有它们，几十上百层的 Transformer 很难稳定训练。第 5 课会把它们放回一层结构里看。</p>
+<h2>2.10 和本仓库的对照</h2>
+<ul>
+<li>你调用 DeepSeek 或其他 API 时，对方已经完成了本课的训练过程；你只在做推理。</li>
+<li>微调、LoRA 仍然走「前向 → 损失 → 反向 → 更新」，只是更新的参数更少，或数据换成了指令数据。</li>
+<li>Agent 评测里的「准确率」和预训练的交叉熵不是同一个指标。模型续写很流畅，任务仍可能做错。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>模型是带参数的函数；训练是用损失和梯度改参数。</li>
+<li>softmax 把 logits 变成下一个 token 的分布；交叉熵惩罚真实 token 概率过低。</li>
+<li>反向传播是链式法则的高效实现；AdamW、学习率、batch 是训练能跑稳的关键旋钮。</li>
+<li>残差和归一化让深层网络可训练；训练损失低不等于真实任务好。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>设词表只有 <code>{我, 喜欢, 学习}</code>，某位置 logits 为 <code>[2.0, 1.0, 0.1]</code>，真实下一个 token 是「喜欢」。说明 softmax 之后，「喜欢」的概率不是最大时损失会怎样。</li>
+<li>用自己的话解释：为什么没有激活函数，叠很多层线性层也几乎没有用。</li>
+<li>学习率过大和过小，损失曲线分别可能出现什么现象？</li>
+<li>为什么说「会算交叉熵」比「会背 Adam 公式」更接近理解训练？</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-03">
+  <p class="kicker">第 3 课</p>
+  <h1>第 3 课：从语言模型到 Attention</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>说清语言模型从统计方法走到神经网络的原因。</li>
+<li>理解 RNN / LSTM 如何处理序列，以及它们为什么难以成为现代 LLM 的主干。</li>
+<li>理解 seq2seq 的信息瓶颈，以及注意力最初是为了解决什么问题。</li>
+<li>为第 5 课的自注意力做好直觉准备。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>n-gram 的稀疏问题；神经语言模型；RNN 的顺序计算与长程依赖困难；注意力的加权求和直觉</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>LSTM 门控；Bahdanau 注意力；teacher forcing</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>具体门控公式默写、早期机器翻译系统细节</td>
+</tr>
+</tbody>
+</table>
+<h2>3.1 最早的语言模型：数数</h2>
+<p>在神经网络普及前，语言模型常用 n-gram：看前面 n-1 个词，统计下一个词出现的频率。</p>
+<p>优点是直观。缺点也很致命：</p>
+<ul>
+<li><strong>稀疏</strong>：绝大多数词组合在训练里很少出现或从未出现，概率估计不稳。</li>
+<li><strong>无法共享</strong>：<code>猫坐在垫子上</code> 和 <code>狗坐在垫子上</code> 几乎被当成无关事件，尽管结构相似。</li>
+<li><strong>上下文短</strong>：n 一大，组合爆炸，存储和统计都撑不住。</li>
+</ul>
+<p>神经语言模型要解决的，首先就是：用连续向量表示词，让相似上下文可以共享统计强度。</p>
+<h2>3.2 神经语言模型：从 one-hot 到向量</h2>
+<p>one-hot 向量里只有一个位置是 1，其余是 0。它能区分词，但不能表达相似性：任意两个不同词的点积都是 0。</p>
+<p>embedding 把每个词映射成稠密向量。训练之后，用法相近的词往往在空间里更接近。这一步把离散符号送进了可微分的网络，后面所有 LLM 都还在用这个思想，只是单位从「词」换成了「子词 token」。</p>
+<p>早期神经语言模型用固定窗口：只看前几个词，拼接或平均它们的向量，再预测下一个词。窗口模型比 n-gram 强，但仍看不到更远的历史。</p>
+<h2>3.3 RNN：把历史压进一个隐藏状态</h2>
+<p>RNN 按时间步往前走：</p>
+<p><div class="math-display">h<sub>t</sub>=f(h<sub>t-1</sub>,x<sub>t</sub>)</div></p>
+<p>隐藏状态 <span class="math-inline">h<sub>t</sub></span> 试图总结「到目前为止读过的内容」。理论上它可以携带任意长的历史。实践中有两个硬伤：</p>
+<ol>
+<li><strong>长程依赖难学。</strong> 梯度要沿时间一步步传回去，容易消失或爆炸。隔了几十上百步，开头的信息很难稳定影响后面。</li>
+<li><strong>难以并行。</strong> 算 <span class="math-inline">h<sub>t</sub></span> 必须先有 <span class="math-inline">h<sub>t-1</sub></span>。训练长序列时，时间步成为瓶颈。GPU 擅长的是大规模并行矩阵乘，RNN 的顺序性正好相反。</li>
+</ol>
+<p>LSTM / GRU 用门控缓解遗忘问题：决定什么写入、什么保留、什么输出。它们让 RNN 在翻译、语音等领域强了很多年，但顺序计算和长距离路径过长这两个问题仍在。</p>
+<h2>3.4 seq2seq：编码器把整句压成一个向量</h2>
+<p>机器翻译等任务常用 seq2seq：</p>
+<ol>
+<li>编码器读完整句源语言，得到一个最终状态。</li>
+<li>解码器从这个状态出发，一步步生成目标语言。</li>
+</ol>
+<p>问题是：整句源语言都被压进一个固定长度向量。句子一长，信息就挤爆。这叫<strong>信息瓶颈</strong>。</p>
+<h2>3.5 注意力的原点：生成每个词时回头看整句</h2>
+<p>注意力机制的关键改动是：解码器每生成一个词，都重新对编码器的所有位置做一次加权读取，而不是只依赖那一个压缩向量。</p>
+<p>步骤可以记成三句话：</p>
+<ol>
+<li>当前解码状态作为查询，去和每个源语言位置比较，得到相关性分数。</li>
+<li>分数经 softmax 变成权重，和为 1。</li>
+<li>用这些权重对源语言各位置的向量做加权求和，得到这一步要用的上下文向量。</li>
+</ol>
+<p>这样，生成「猫」的时候可以重点看源句里的对应词，生成下一个词时再换一组权重。长句不再必须挤进同一个向量。</p>
+<p>这就是后来 Transformer 的直接祖先。差别在于：</p>
+<ul>
+<li>早期注意力通常是「解码器看编码器」。</li>
+<li>Transformer 把注意力用到同一序列内部，并且不再依赖 RNN 当主干。</li>
+</ul>
+<h2>3.6 自注意力要解决的核心矛盾</h2>
+<p>对序列建模来说，理想机制最好同时满足：</p>
+<ul>
+<li>任意两个位置都能直接交互，路径长度短。</li>
+<li>训练时可以并行处理整个序列。</li>
+<li>交互强度由内容决定，而不是只由固定窗口决定。</li>
+</ul>
+<p>RNN 路径长、难并行。卷积网络可以并行，但一层只看局部，要靠叠很多层才能看到远处。自注意力让每个位置直接对所有位置加权读取，一层之内就能建立远程联系，并且矩阵运算可以并行。</p>
+<p>代价也从这里开始出现：两两交互意味着计算和中间结果随序列长度平方增长。后面所有长上下文优化，几乎都在和这个代价谈判。</p>
+<h2>3.7 teacher forcing：训练时为什么能并行看答案</h2>
+<p>训练语言模型或 seq2seq 时，常用 teacher forcing：预测第 t 个位置时，上文喂的是真实 token，而不是模型自己上一步生成的 token。</p>
+<p>好处是训练稳定，而且整句的真实上文已知，Transformer 可以一次并行算出所有位置的损失。推理时没有未来的真实答案，只能自己生成一个、再喂回去，所以是自回归、逐步的。</p>
+<p>这也解释了一个常见落差：训练时每个位置都看到正确上文；推理时一旦前面生成错了，后面会在错误上文上继续。暴露偏差（exposure bias）说的就是这件事。</p>
+<h2>3.8 从「有注意力的 RNN」到「只有注意力」</h2>
+<p>2017 年的 Transformer 论文标题是 <em>Attention Is All You Need</em>。它的主张不是「发明了注意力」，而是：</p>
+<ul>
+<li>丢掉 RNN / CNN 主干。</li>
+<li>用自注意力 + 前馈网络堆叠。</li>
+<li>用位置编码补上「注意力本身不知道顺序」这一缺口。</li>
+</ul>
+<p>从此，大规模语言模型的主线转到 Transformer。后面的 GPT、LLaMA、Qwen、DeepSeek，骨干都还是这一家族，改的是归一化、位置编码、注意力变体、稀疏专家、训练和对齐方法。</p>
+<h2>3.9 和本仓库的对照</h2>
+<ul>
+<li>RAG 检索是在模型外部找相关文本；注意力是在模型内部让位置之间交换信息。两者都叫「看相关内容」，机制完全不同。</li>
+<li>Agent 的多轮消息，对模型来说仍是一条更长的 token 序列。它能「记得」前面说过什么，首先是因为那些 token 还在上下文里，并且注意力读得到。</li>
+<li>上下文压缩、摘要、窗口截断，都是在序列长度这个瓶颈上做应用层折中。根源可以追溯到本课：序列建模必须决定历史如何被保存和读取。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>n-gram 稀疏且难共享；神经语言模型用向量表示解决这个问题。</li>
+<li>RNN 能处理变长序列，但长程依赖难、训练难并行。</li>
+<li>注意力让模型按内容对各个位置加权读取，先解决了 seq2seq 的信息瓶颈。</li>
+<li>自注意力进一步让同一序列内部任意位置直接交互，并适合并行训练。</li>
+<li>训练可并行、推理要一步步生成，这个差别会一直延续到 KV cache。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>为什么说 one-hot 无法表达「猫」和「狗」比「猫」和「矩阵」更相近？</li>
+<li>用「路径长度」和「能否并行」两点，对比 RNN 和自注意力。</li>
+<li>seq2seq 如果没有注意力，长句子翻译容易出现什么问题？</li>
+<li>解释 teacher forcing：训练和推理时，第 t 步看到的上文有何不同？</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-04">
+  <p class="kicker">第 4 课</p>
+  <h1>第 4 课：Tokenizer 与 Embedding</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>说清文本如何变成模型能吃的 token id。</li>
+<li>理解 BPE 等子词算法在解决什么矛盾。</li>
+<li>认识特殊 token、chat template 对对话模型的影响。</li>
+<li>理解 embedding 和位置信息为什么缺一不可。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>词 / 字 / 子词的取舍；BPE 直觉；词表大小的影响；特殊 token；token embedding；位置信息的必要性</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>byte-level BPE；SentencePiece / Unigram；中文切分特点；chat template</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>各种 tokenizer 训练实现细节、正则预切分规则全文</td>
+</tr>
+</tbody>
+</table>
+<h2>4.1 模型不直接读字符串</h2>
+<p>神经网络吃的是数字。Tokenizer 负责：</p>
+<ol>
+<li>把字符串切成 token。</li>
+<li>把每个 token 映射成词表里的整数 id。</li>
+<li>在需要时加上开始、结束、角色分隔等特殊符号。</li>
+</ol>
+<p>模型输出时走反方向：生成 id，再 detokenize 回文本。你在 API 里看到的 <code>prompt_tokens</code>、<code>completion_tokens</code>、按 token 计费，源头都在这里。</p>
+<p>同一句话，不同模型的 token 数可能差很多。中文、代码、空格、表情，都会让「字数」和「token 数」对不上。上下文窗口限制的是 token，不是汉字个数。</p>
+<h2>4.2 按词切、按字切、按子词切</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按词</td>
+<td>对人直观</td>
+<td>词表巨大；新词、形态变化、拼写错误容易变成未知词</td>
+</tr>
+<tr>
+<td>按字 / 按字节</td>
+<td>词表小，几乎无未知词</td>
+<td>序列变得很长，模型要自己学会拼回词和短语</td>
+</tr>
+<tr>
+<td>子词</td>
+<td>常见词保持完整，罕见词拆成片段</td>
+<td>切分不一定符合语言学直觉</td>
+</tr>
+</tbody>
+</table>
+<p>现代 LLM 几乎都用子词，或在字节级别上做子词。目标是折中：</p>
+<ul>
+<li>词表不能大到 embedding 和输出层占掉过多参数。</li>
+<li>序列不能长到注意力和 KV cache 撑不住。</li>
+<li>尽量少出现无法表示的内容。</li>
+</ul>
+<h2>4.3 BPE 在做什么</h2>
+<p>BPE（Byte Pair Encoding）的训练直觉非常具体：</p>
+<ol>
+<li>先把文本拆成很小的单位，例如字符或字节。</li>
+<li>统计相邻片段对的出现次数。</li>
+<li>把最常见的一对合并成一个新符号。</li>
+<li>重复，直到词表达到预定大小。</li>
+</ol>
+<p>结果是：高频片段会变成一个 token，例如常见英文单词、常见汉字组合、代码里的常见缩进模式；低频词则被拆开。</p>
+<p>推理时，新文本按训练得到的合并规则切分。所以 tokenizer 是训练出来的，并且必须和模型配套。拿 A 模型的 tokenizer 去喂 B 模型，id 含义全乱。</p>
+<p>WordPiece、Unigram 目标相近，合并或剪枝的准则不同。对理解原理来说，先抓住「用频率换一套可复用的子词表」即可。</p>
+<h2>4.4 词表大小意味着什么</h2>
+<p>词表大小 <code>vocab_size</code> 常见为 3 万到 十几万。它同时影响：</p>
+<ul>
+<li><strong>embedding 矩阵</strong>：形状大约是 <code>(vocab_size, hidden_size)</code>。</li>
+<li><strong>输出层 LM head</strong>：常常也是 <code>(hidden_size, vocab_size)</code>，有的模型与 embedding 权重绑定。</li>
+<li><strong>softmax 成本</strong>：每生成一个 token，都要在整个词表上归一化。</li>
+<li><strong>序列长度</strong>：词表更大，平均每个 token 覆盖的文本更长，序列更短。</li>
+</ul>
+<p>所以词表是表示效率和计算效率的折中，不是越大越好。</p>
+<h2>4.5 中文、代码和「看起来切得很怪」</h2>
+<p>子词切分经常不符合人的直觉，例如：</p>
+<ul>
+<li>一个汉字可能单独成 token，也可能和相邻字合成一个 token。</li>
+<li>英文单词可能被拆成词根和后缀。</li>
+<li>代码中的标识符、空格、换行会被切得很碎。</li>
+<li>数字往往被拆成若干段，这也是模型做精确算术不稳定的原因之一。</li>
+</ul>
+<p>这些不是显示 bug。模型看到的世界就是这串 id。提示词里的空格、全半角、特殊符号，都可能改变切分，进而改变模型行为。</p>
+<p>byte-level 方法先把文本看成 UTF-8 字节，再在字节上做合并。好处是任意 Unicode 都能表示，不会轻易出现未知字符。</p>
+<h2>4.6 特殊 token 与 chat template</h2>
+<p>除了普通文本片段，词表里还有特殊 token，例如：</p>
+<ul>
+<li>开始 / 结束：BOS、EOS</li>
+<li>填充：PAD（训练组 batch 时对齐长度）</li>
+<li>未知：UNK（现代 byte-level 模型较少依赖）</li>
+<li>对话角色：系统、用户、助手的分隔符</li>
+<li>工具调用、多模态占位符等</li>
+</ul>
+<p>对话模型并不是「天生理解角色」。后训练时，样本会被写成固定模板，例如系统段、用户段、助手段各有标记。推理时如果模板用错，模型看到的分布就和训练时不一致，表现会明显下降。</p>
+<p>所以接入一个 instruct 模型时，要使用它对应的 chat template，而不是随便拼接 <code>User:</code> / <code>Assistant:</code>。应用框架通常会代劳，但原理上这是 tokenizer 和提示格式的一部分。</p>
+<h2>4.7 Embedding：id 变成向量</h2>
+<p>拿到 id 之后，模型用 embedding 表查出对应向量：</p>
+<p><div class="math-display">e=E[x<sub>t</sub>]</div></p>
+<p>这一步之后，离散符号变成了 <code>hidden_size</code> 维连续向量。训练会让这些向量承载语法、语义、搭配等统计规律。注意：</p>
+<ul>
+<li>embedding 是学出来的，不是人工填写的词典释义。</li>
+<li>同一个 token 在进入第一层时向量相同；真正随上下文变化的含义，是后面各层注意力混合之后的隐状态。</li>
+<li>「苹果」在水果句和公司句里，输入 embedding 一开始一样，深层表示才会分开。这是理解「上下文相关语义」的关键。</li>
+</ul>
+<h2>4.8 为什么必须加入位置信息</h2>
+<p>自注意力本身对顺序不敏感：如果只看内容向量，打乱 token 顺序，注意力仍能算出一组权重，但语言顺序已经毁了。</p>
+<p>因此必须注入位置信息。历史上有几类做法：</p>
+<ul>
+<li><strong>绝对位置编码</strong>：给每个位置一个向量，加到 token embedding 上。原始 Transformer 用正弦余弦；也有可学习的绝对位置。</li>
+<li><strong>相对位置</strong>：关注两个位置之间的距离。</li>
+<li><strong>RoPE（旋转位置编码）</strong>：按位置旋转 Q 和 K，让点积自然包含相对位置信息。当前大量开源 LLM 使用 RoPE。</li>
+<li><strong>ALiBi</strong>：不改向量，直接在注意力分数上按距离加偏置。</li>
+</ul>
+<p>位置方案影响模型能否外推到训练时没见过的长度。第 10 课会再谈长上下文扩展。</p>
+<h2>4.9 从 token 到「模型眼里的一句话」</h2>
+<p>把本课串起来，一句话进入模型前会经历：</p>
+<pre><code>原始文本
+  → 按 chat template 拼上角色标记（如果是对话）
+  → tokenizer 切成 token
+  → 映射成 input_ids
+  → 查 embedding 表
+  → 注入位置信息
+  → 送进第 1 层 Transformer
+</code></pre>
+<p>后面你听到的「上下文窗口 128K」，指的是这条链上 <code>input_ids</code> 的长度上限，而不是原始文档页数。</p>
+<h2>4.10 和本仓库的对照</h2>
+<ul>
+<li>RAG 切块如果切在奇怪的 token 边界附近，检索片段可能语义破碎。切块策略最终仍要变成 token 预算。</li>
+<li>Agent 的系统提示词、工具 JSON schema、历史消息，全部计入同一条 token 序列。窗口不够时，被挤掉的可能是最早的约束，而不只是闲聊。</li>
+<li>工具调用失败，有时是模型没生成对特殊格式，而不只是「推理能力不够」。格式本身就是一串需要学会的 token。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>Tokenizer 把文本变成 id；模型从不直接阅读原始字符串。</li>
+<li>子词算法在词表大小、序列长度、未知词之间折中；BPE 靠反复合并高频相邻片段。</li>
+<li>特殊 token 和 chat template 决定对话模型如何看见角色和边界。</li>
+<li>Embedding 提供初始向量；位置编码提供顺序。深层上下文含义要等 Transformer 混合之后才出现。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>为什么按词建词表很难覆盖新词和拼写错误？按字节又会付出什么代价？</li>
+<li>用「合并最高频相邻对」说明 BPE 训练的前几步会发生什么。</li>
+<li>为什么换模型时通常也要换 tokenizer？</li>
+<li>如果对话时漏掉了助手角色的起始标记，模型可能出现什么异常？</li>
+<li>解释：为什么说输入 embedding 还不包含「这句话里的苹果是公司还是水果」？</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-05">
+  <p class="kicker">第 5 课</p>
+  <h1>第 5 课：Transformer 架构</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>手推缩放点积注意力，并讲清 Q、K、V 的分工。</li>
+<li>理解多头、因果掩码、FFN、残差、归一化如何组成一层。</li>
+<li>分清 encoder-only、encoder-decoder、decoder-only。</li>
+<li>能根据配置估算：一层里主要参数花在哪里。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>注意力公式；QKV；多头；因果掩码；一层 decoder 的数据流；残差与 Pre-Norm；LM head</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>参数量估算；encoder-decoder 与 decoder-only 的差别；RMSNorm、SwiGLU</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>原始论文全部超参、各种归一化变体的证明</td>
+</tr>
+</tbody>
+</table>
+<h2>5.1 先看整机，再拆一层</h2>
+<p>decoder-only LLM 的整机可以记成：</p>
+<pre><code>input_ids
+  → token embedding + 位置
+  → 重复 L 次：Transformer Block
+  → 最终归一化
+  → LM head 得到 logits
+  → 取最后一个位置，预测下一个 token
+</code></pre>
+<p>每个 Block 通常包含两个子层：</p>
+<ol>
+<li><strong>自注意力</strong>：让各个位置交换信息。</li>
+<li><strong>FFN / MLP</strong>：对每个位置自己的向量做非线性变换。</li>
+</ol>
+<p>子层外面是残差连接和归一化。现代 LLM 大多是这种 decoder-only 堆叠。BERT 一类是 encoder-only，擅长理解；原始 Transformer 和 T5 一类是 encoder-decoder，擅长条件生成。今天的通用对话模型，主流是 decoder-only。</p>
+<h2>5.2 缩放点积注意力</h2>
+<p>对一组查询、键、值，注意力是：</p>
+<p><div class="math-display"><span class="mathrm">Attention</span>(Q,K,V)=<span class="mathrm">softmax</span>(<span class="frac"><span class="num">QK<sup>⊤</sup></span><span class="den"><span class="sqrt"><span class="sqrt-mark">√</span><span class="sqrt-body">d<sub>k</sub></span></span></span></span>)V</div></p>
+<p>按计算顺序读：</p>
+<ol>
+<li><span class="math-inline">QK<sup>⊤</sup></span>：每个查询和每个键做点积，得到匹配分数。</li>
+<li>除以 <span class="math-inline"><span class="sqrt"><span class="sqrt-mark">√</span><span class="sqrt-body">d<sub>k</sub></span></span></span>：维度高时点积方差变大，softmax 会过于尖锐，梯度变差。缩放是为了稳住训练。</li>
+<li>softmax：把分数变成权重，每一行和为 1。</li>
+<li>乘 <span class="math-inline">V</span>：按权重把各个位置的值向量加起来。</li>
+</ol>
+<p>直觉：</p>
+<ul>
+<li><strong>Query</strong>：我现在要找什么。</li>
+<li><strong>Key</strong>：我这里可供匹配的索引。</li>
+<li><strong>Value</strong>：如果匹配上了，我真正贡献出去的内容。</li>
+</ul>
+<p>一个位置的新表示，是「按相关性从各位置搬运 Value」。注意力不创造词表外的新符号，它重组已有位置的信息。</p>
+<h2>5.3 Q、K、V 从哪里来</h2>
+<p>在自注意力里，Q、K、V 都来自同一层的输入 <span class="math-inline">X</span>，只是乘了不同矩阵：</p>
+<p><div class="math-display">Q=XW<sub>Q</sub>,&nbsp;&nbsp;K=XW<sub>K</sub>,&nbsp;&nbsp;V=XW<sub>V</sub></div></p>
+<p>所以「自」的意思是：序列自己和自己做注意力。每个位置既提供内容，也发出查询。</p>
+<p>如果是 encoder-decoder 里的交叉注意力，Q 来自解码器，K 和 V 来自编码器。decoder-only 模型通常没有这套交叉注意力，上下文里的提示词、资料、历史都在同一条序列里，靠自注意力读取。</p>
+<h2>5.4 因果掩码：生成时不能偷看未来</h2>
+<p>训练时整句都在，但语言模型只能根据左边预测右边。因此要在 softmax 之前做因果掩码：把「当前位置看向未来位置」的分数设成 <span class="math-inline">-∞</span>，softmax 之后权重变为 0。</p>
+<p>这样，位置 t 的表示只混合 <span class="math-inline">1…t</span> 的信息。推理时同样只能看见已经出现的 token。</p>
+<p>如果没有因果掩码，训练时模型会直接看到答案，损失可以很低，但推理时根本无法使用。BERT 那种双向注意力适合填空和理解，不直接适合从左到右生成。</p>
+<h2>5.5 多头注意力</h2>
+<p>单头注意力只有一套 QKV 投影。多头则把隐藏维度拆成多个头，每个头在自己的子空间里做注意力，最后拼回去再乘输出矩阵 <span class="math-inline">W<sub>O</sub></span>。</p>
+<p>为什么要多头：</p>
+<ul>
+<li>不同头可以关注不同关系，例如局部搭配、指代、分隔符、远程依赖。</li>
+<li>这是归纳出来的常见现象，不是每个头都有人类可命名的固定职责。</li>
+</ul>
+<p>头数 <code>n_heads</code> 和隐藏维度要匹配，通常 <code>hidden_size</code> 能被头数整除，每个头的维度是 <code>hidden_size / n_heads</code>。</p>
+<p>后面会学到 MQA / GQA：多个查询头共享较少的 K/V 头，主要为了缩小推理时的 KV cache。训练时的多头直觉仍然成立。</p>
+<h2>5.6 FFN：每个位置自己做变换</h2>
+<p>注意力之后，每个位置已经混合了上下文。FFN 对每个位置独立地做：</p>
+<p><div class="math-display"><span class="mathrm">FFN</span>(x)=W<sub>2</sub>&thinsp;σ(W<sub>1</sub>x)</div></p>
+<p>经典设置里，中间层维度大约是隐藏维度的 4 倍。现代模型常用 SwiGLU 一类门控线性单元，表达力更好，参数和计算也相应变化。</p>
+<p>可以粗分工：</p>
+<ul>
+<li>注意力：跨位置通信。</li>
+<li>FFN：在每个位置内部消化、变换这些信息。</li>
+</ul>
+<p>很多参数其实在 FFN 里，而不在注意力投影里。看模型大小时，不要只盯着注意力。</p>
+<h2>5.7 残差与归一化</h2>
+<p>一层的典型写法（Pre-Norm）是：</p>
+<pre><code>x = x + Attention(Norm(x))
+x = x + FFN(Norm(x))
+</code></pre>
+<ul>
+<li><strong>残差</strong>：子层学习的是修正量，信息和梯度更容易穿过深层。</li>
+<li><strong>Pre-Norm</strong>：先归一化再进子层，深层训练更稳。原始论文是 Post-Norm，后来大模型普遍转向 Pre-Norm。</li>
+<li><strong>RMSNorm</strong>：很多 LLM 用它替代 LayerNorm，保留尺度稳定，计算更省。</li>
+</ul>
+<p>读开源实现时，先找这四件事：Norm 在哪、注意力怎么掩码、FFN 是哪种、位置编码在哪注入。骨架对上了，具体变量名就不容易迷路。</p>
+<h2>5.8 从最后一层到下一个 token</h2>
+<p>堆完 L 层之后：</p>
+<ol>
+<li>每个位置得到最终隐状态。</li>
+<li>LM head 把它投影到词表大小，得到 logits。</li>
+<li>训练时，每个位置的 logits 都和「真实下一个 token」算交叉熵。</li>
+<li>推理时，通常只关心最后一个位置的 logits，因为它对应「整段上文之后的下一个 token」。</li>
+</ol>
+<p>所以生成看起来像「模型读完整段再写一个字」，内部其实每个位置都在做预测；因果掩码保证这些预测合法，训练时还能并行监督所有位置。</p>
+<h2>5.9 参数量怎么粗算</h2>
+<p>对 decoder-only 模型，参数主要来自：</p>
+<ul>
+<li>token embedding：<code>vocab_size * hidden_size</code></li>
+<li>每层注意力：Q、K、V、O 四个投影，大约 <code>4 * hidden_size^2</code>（若有 bias 再另计；GQA 时 K/V 更小）</li>
+<li>每层 FFN：若中间层是 <code>4 * hidden</code>，大约 <code>8 * hidden_size^2</code> 量级；SwiGLU 会有三套矩阵，比例不同</li>
+<li>最后的 LM head：常与 embedding 同量级，有时权重绑定</li>
+</ul>
+<p>粗算时可以先记住：层数越多、隐藏维度越大，参数近似按 <code>层数 * hidden^2</code> 增长。embedding 在小模型里占比更高，在大模型里占比下降。</p>
+<p>第 1 课让你抄下的配置，现在可以对上：</p>
+<ul>
+<li><code>num_hidden_layers</code>：堆多少层。</li>
+<li><code>hidden_size</code>：向量多宽。</li>
+<li><code>num_attention_heads</code>：注意力拆成几头。</li>
+<li><code>vocab_size</code>：embedding 和输出有多宽。</li>
+</ul>
+<h2>5.10 计算复杂度：为什么长上下文贵</h2>
+<p>对长度 <span class="math-inline">n</span>、隐藏维度 <span class="math-inline">d</span>：</p>
+<ul>
+<li>注意力分数是 <span class="math-inline">n×n</span>，计算和内存都随 <span class="math-inline">n<sup>2</sup></span> 增长。</li>
+<li>FFN 随 <span class="math-inline">n</span> 线性增长，但每一步的矩阵更大。</li>
+</ul>
+<p>短文本时 FFN 和投影也很重；文本一长，注意力的平方项会迅速成为瓶颈。FlashAttention 优化的是注意力的实现效率，并不把数学复杂度从平方变成线性。真正的稀疏、滑动窗口、线性注意力，是在改「每个位置看谁」。</p>
+<h2>5.11 三种结构怎么选来理解</h2>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>注意力方向</th>
+<th>典型用途</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encoder-only</td>
+<td>双向</td>
+<td>分类、检索表示、填空式理解</td>
+<td>BERT</td>
+</tr>
+<tr>
+<td>Encoder-decoder</td>
+<td>编码双向，解码因果，再加交叉注意力</td>
+<td>翻译、摘要等条件生成</td>
+<td>原始 Transformer、T5</td>
+</tr>
+<tr>
+<td>Decoder-only</td>
+<td>因果</td>
+<td>通用生成、对话、代码、工具调用</td>
+<td>GPT、LLaMA、Qwen</td>
+</tr>
+</tbody>
+</table>
+<p>今天说的 LLM，默认多半是 decoder-only。RAG 里的 embedding 模型，则常常是 encoder 或专门的对比学习模型，不要和生成模型混为一谈。</p>
+<h2>5.12 和本仓库的对照</h2>
+<ul>
+<li>工具说明、检索片段、历史消息，只要进了提示词，就都变成同一条序列上的 token，由自注意力读取。没有单独的「工具通道」魔法。</li>
+<li>上下文工程的本质，是决定哪些 token 有资格被注意力看见。</li>
+<li>流式输出时，每生成一个新 token，都要再跑一遍后续计算；第 8 课的 KV cache 就是为了避免把左边全部重算。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>注意力用 Q 和 K 算匹配，用权重混合 V。</li>
+<li>因果掩码保证生成时不看未来；多头让不同子空间学习不同关系。</li>
+<li>一层 Transformer = 注意力通信 + FFN 变换 + 残差与归一化。</li>
+<li>decoder-only 是当前通用 LLM 的主流骨架；长度平方项是长上下文昂贵的核心原因之一。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>不看公式，用 Query / Key / Value 三个词解释一次注意力读取。</li>
+<li>为什么注意力分数要除以 <span class="math-inline"><span class="sqrt"><span class="sqrt-mark">√</span><span class="sqrt-body">d<sub>k</sub></span></span></span>？</li>
+<li>画出因果掩码矩阵的上三角或下三角形状，并说明被遮住的是谁。</li>
+<li>为什么说「注意力负责交流，FFN 负责消化」只是粗分工，但仍有助于读结构？</li>
+<li>用你在第 1 课抄下的配置，估算 embedding 参数量：<code>vocab_size * hidden_size</code>。</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-06">
+  <p class="kicker">第 6 课</p>
+  <h1>第 6 课：预训练与 Scaling</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>说清预训练的目标函数、数据流和它学到的是什么。</li>
+<li>理解语料质量、配比、去重、污染为什么能决定模型上限。</li>
+<li>建立缩放定律和 Chinchilla 直觉：参数、数据、算力要匹配。</li>
+<li>认识大模型训练里常见的并行和显存手段，知道它们在解决什么约束。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>下一词预测；预训练学到的是分布；数据清洗与配比；缩放定律；训练 / 推理的资源差别</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>混合精度、梯度累积、checkpointing；数据并行、张量并行、流水线并行、ZeRO</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>具体集群拓扑、某一次训练的全部超参表</td>
+</tr>
+</tbody>
+</table>
+<h2>6.1 预训练在优化什么</h2>
+<p>预训练通常仍是因果语言建模：给一段 token，让每个位置预测下一个 token，损失是交叉熵。</p>
+<p>数据来自网页、书籍、代码、论文、百科等大规模语料。模型并没有被明确告知「这是语法课」或「这是世界知识课」。它为了把下一个 token 猜得更准，被迫吸收：</p>
+<ul>
+<li>词语搭配和句法</li>
+<li>篇章衔接</li>
+<li>大量事实性共现</li>
+<li>代码和公式的表面规律</li>
+<li>不同文体的风格</li>
+</ul>
+<p>所以预训练模型很会「续写」，但不一定很会「按指令回答」。后者主要靠第 7 课的后训练。</p>
+<h2>6.2 数据比口号更重要</h2>
+<p>同样的结构和参数量，数据不同，模型会差一截。预训练数据要处理的关键问题：</p>
+<ul>
+<li><strong>来源与配比</strong>：网页、代码、多语言、书籍各占多少。代码比例会影响推理和编程；多语言比例影响非英语能力。</li>
+<li><strong>清洗</strong>：去掉垃圾页面、模板重复、有害内容和明显噪声。</li>
+<li><strong>去重</strong>：同一内容反复出现，等于变相提高某些样本权重，也更容易被模型记住。</li>
+<li><strong>质量过滤</strong>：高质量文本往往比单纯堆低质网页更有效。</li>
+<li><strong>隐私与版权</strong>：训练语料可能含个人信息或受版权保护内容，这是治理问题，不只是效果问题。</li>
+<li><strong>评测污染</strong>：测试集若混进训练语料，榜单分数会虚高。</li>
+</ul>
+<p>「大力出奇迹」只说对了一半。力和数据质量要一起看。</p>
+<h2>6.3 训练样本如何喂进去</h2>
+<p>工程上常见流程：</p>
+<ol>
+<li>把文档 tokenize。</li>
+<li>拼接或切成固定长度的序列，例如 4K、8K。</li>
+<li>组成 batch。</li>
+<li>前向计算每个位置的 logits 和损失。</li>
+<li>反向更新参数。</li>
+</ol>
+<p>文档边界、是否跨文档拼接、损失是否在特殊位置屏蔽，都会影响模型对边界的认识。长上下文模型还要在训练中真正见到足够长的序列，否则窗口标称很长，实际能力跟不上。</p>
+<h2>6.4 缩放定律：变大为什么有效</h2>
+<p>经验上，在一定范围内，模型损失会随参数量、数据量、训练算力的增加而平滑下降。这就是缩放定律给人的核心印象：更大的模型、更多的数据、更多的计算，通常换来更好的预训练损失。</p>
+<p>要注意三件事：</p>
+<ol>
+<li>它描述的是损失或某些基准上的趋势，不保证每一项应用能力都按同样速度涨。</li>
+<li>参数、数据、算力必须匹配。只把模型做大、数据不够，会训练不足。</li>
+<li>收益递减。后期再增加同样规模，提升会变小，成本却继续上升。</li>
+</ol>
+<p>Chinchilla 一类工作强调：在给定算力下，许多过去的大模型其实数据喂得不够，参数和训练 token 数应更均衡。后来的实践里，也有模型选择「把较小模型训更久」，用更多推理友好的规模换更好的性价比。对学习者来说，记住「规模要和数据匹配」比记住某一组具体数字更重要。</p>
+<h2>6.5 算力账：FLOPs 从哪来</h2>
+<p>训练算力常粗估为：</p>
+<p><div class="math-display">C≈6ND</div></p>
+<ul>
+<li><span class="math-inline">N</span>：参数量</li>
+<li><span class="math-inline">D</span>：训练 token 数</li>
+<li>系数 6 来自前向加反向的经验近似</li>
+</ul>
+<p>这个公式用来建立数量级感觉：7B 模型训 1T token，和 70B 模型训同样 token，算力差一个数量级。它不是精确财务模型，但能防止把「训一个大模型」想成普通单机实验。</p>
+<h2>6.6 单卡放不下时怎么办</h2>
+<p>大模型训练的基本矛盾是：参数、梯度、优化器状态、激活值加起来，远超一张 GPU 的显存。常见手段：</p>
+<ul>
+<li><strong>混合精度</strong>：用 FP16 / BF16 计算，关键地方保持稳定。BF16 动态范围更好，训练里很常见。</li>
+<li><strong>梯度累积</strong>：小 batch 多次前向反向，攒够再更新。</li>
+<li><strong>激活检查点</strong>：少存中间激活，反向时重算，用时间换显存。</li>
+<li><strong>数据并行</strong>：每张卡一份完整模型，吃不同数据，再同步梯度。</li>
+<li><strong>张量并行</strong>：把一层里的大矩阵拆到多张卡。</li>
+<li><strong>流水线并行</strong>：把不同层放到不同卡。</li>
+<li><strong>ZeRO / FSDP</strong>：把优化器状态、梯度、参数分片存储，减少每张卡的冗余。</li>
+</ul>
+<p>推理阶段通常不再保存梯度和优化器状态，显存压力的结构不同，第 8、9 课再算。</p>
+<h2>6.7 预训练结束后你得到什么</h2>
+<p>预训练产物通常叫 <strong>base model / 基座模型</strong>。它的特点：</p>
+<ul>
+<li>会续写，知识面取决于语料。</li>
+<li>不一定遵循「请回答问题」这种对话格式。</li>
+<li>安全性和拒绝能力通常不足。</li>
+<li>适合作为继续预训练、领域微调、后训练的起点。</li>
+</ul>
+<p>如果你直接拿基座模型做聊天，常见现象是：它接着你的话往下编，而不是停下来回答。这不是接口坏了，是训练目标如此。</p>
+<h2>6.8 继续预训练与领域适配</h2>
+<p>在通用基座上，还可以用领域语料继续做语言建模，例如法律、医疗、代码仓库。这叫继续预训练或领域自适应预训练。它改变的是模型对领域文本分布的拟合，并不自动等于「会按该领域的业务流程办事」。业务流程仍常常要靠后训练、检索和工具。</p>
+<h2>6.9 和本仓库的对照</h2>
+<ul>
+<li>你在 <code>.env</code> 里配置的对话模型，通常已经完成预训练加后训练。API 不会让你看到预训练损失，但模型的知识截止日期、语言能力和代码能力，都受预训练数据和后续训练影响。</li>
+<li>RAG 不能替代预训练：检索能补新事实，但模型仍要用预训练得到的语言能力去读这些事实。</li>
+<li>评测一个模型时，若题目很可能出现在公开网页里，要警惕污染。面试和选型都不应只看单一榜单。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>预训练用下一词预测，把大规模文本分布压进参数。</li>
+<li>数据配比、清洗、去重和防污染，与参数量同样关键。</li>
+<li>缩放定律说明变大有效，但参数、数据、算力必须匹配。</li>
+<li>大模型训练靠混合精度和多种并行把显存与算力拆开。</li>
+<li>基座模型擅长续写；要变成好用的助手，还需要后训练。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>为什么说预训练模型「会续写」不等于「会当助手」？</li>
+<li>列出数据去重至少两个理由。</li>
+<li>用 <span class="math-inline">C≈6ND</span> 说明：参数量翻倍、训练 token 不变时，训练算力如何变化。</li>
+<li>数据并行和张量并行分别拆的是什么？</li>
+<li>为什么测试集污染会让「模型更强」的结论不可靠？</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-07">
+  <p class="kicker">第 7 课</p>
+  <h1>第 7 课：后训练与对齐</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>分清基座模型、指令模型、对话模型各自经过了什么。</li>
+<li>理解 SFT 如何把「续写」改成「按示范回答」。</li>
+<li>理解偏好对齐：奖励模型、RLHF、DPO 分别在优化什么。</li>
+<li>知道安全对齐、工具调用训练、推理模型训练各自补哪一块。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>预训练 vs 后训练；SFT 的数据与损失掩码；偏好数据；RLHF 三阶段直觉；对齐税与能力回退</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>DPO；拒绝采样；宪法式原则；工具调用 / 格式遵循的训练；推理模型与测试时计算</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>PPO 全部实现细节、各家未公开的对齐配方</td>
+</tr>
+</tbody>
+</table>
+<h2>7.1 后训练解决预训练留下的缺口</h2>
+<p>预训练结束时，模型主要会做一件事：按语料分布续写。用户却希望它：</p>
+<ul>
+<li>听懂指令，而不是把指令接着编下去。</li>
+<li>按角色对话，该停就停。</li>
+<li>遵守格式，例如 JSON、工具调用协议。</li>
+<li>在有帮助、诚实、无害之间取得产品需要的平衡。</li>
+<li>拒绝明显有害的请求。</li>
+</ul>
+<p>后训练（post-training）就是在基座之上继续改参数，使行为更接近这些目标。它通常包括监督微调和对齐，有的团队还会单独做能力强化、长上下文、工具使用等阶段。</p>
+<h2>7.2 SFT：用示范教会「该怎么答」</h2>
+<p>SFT（Supervised Fine-Tuning，监督微调）的数据是成对的示范：</p>
+<pre><code>输入：用户指令 / 多轮对话
+输出：理想回答
+</code></pre>
+<p>训练目标仍常常是交叉熵，但只在需要模型生成的部分计算损失。用户输入和系统提示通常会被 mask 掉，避免模型去「背诵问题本身」。</p>
+<p>SFT 能迅速改变表面行为：</p>
+<ul>
+<li>学会对话模板和停止方式。</li>
+<li>学会常见任务格式：翻译、摘要、改写、分步解答。</li>
+<li>学会在该调用工具时输出约定结构。</li>
+</ul>
+<p>SFT 的上限取决于示范质量。示范如果啰嗦、错误、风格混乱，模型会学到这些毛病。示范覆盖不到的任务，模型仍可能退回预训练时的续写习惯。</p>
+<h2>7.3 为什么只有 SFT 往往不够</h2>
+<p>SFT 告诉模型「这条示范是好的」，但没有系统比较「两个回答哪个更好」。实际产品里，很多差异是偏好问题：</p>
+<ul>
+<li>同样正确，哪个更简洁。</li>
+<li>同样有帮助，哪个更少编造。</li>
+<li>面对危险请求，拒绝是否得体。</li>
+</ul>
+<p>偏好对齐用比较数据继续优化：同一个提示下，回答 A 优于回答 B。模型要提高好回答相对坏回答的概率。</p>
+<h2>7.4 RLHF 的三阶段</h2>
+<p>经典 RLHF（Reinforcement Learning from Human Feedback）可以记成：</p>
+<ol>
+<li><strong>SFT</strong>：先得到一个会按指令说话的模型。</li>
+<li><strong>训练奖励模型</strong>：用人类偏好比较，让奖励模型学会给回答打分。</li>
+<li><strong>强化学习</strong>：以奖励模型的分数为信号，继续更新语言模型，同时通常约束它不要偏离 SFT 模型太远。</li>
+</ol>
+<p>第三步常用 PPO 一类算法。直觉是：让模型多生成高奖励回答，少生成低奖励回答。难点在于训练不稳定、奖励模型会被钻空子、工程链路长。</p>
+<p>「不要偏离太远」很重要。如果只追求奖励分数，模型可能学会讨好奖励模型的漏洞，语言质量反而下降。这叫 reward hacking。</p>
+<h2>7.5 DPO：直接用偏好数据更新</h2>
+<p>DPO（Direct Preference Optimization）的吸引力在于：不必单独训奖励模型，也不必走完整强化学习循环，而是直接用「优选 / 劣选」回答构造损失，提高优选回答相对劣选回答的概率。</p>
+<p>对理解原理来说，抓住对比即可：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>需要什么</th>
+<th>优点</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SFT</td>
+<td>高质量示范</td>
+<td>简单、稳</td>
+<td>只会模仿示范，缺少比较信号</td>
+</tr>
+<tr>
+<td>RLHF / PPO</td>
+<td>偏好数据、奖励模型、RL 训练</td>
+<td>能直接优化偏好</td>
+<td>链路复杂，易不稳定</td>
+</tr>
+<tr>
+<td>DPO 一类</td>
+<td>偏好对</td>
+<td>实现更直接</td>
+<td>仍依赖偏好数据质量，也可能过拟合偏好集</td>
+</tr>
+</tbody>
+</table>
+<p>后来还有 IPO、KTO、ORPO、GRPO 等变体。名字会继续变，核心问题不变：用什么信号告诉模型「什么样的输出更好」，以及如何避免它钻信号的空子。</p>
+<h2>7.6 对齐不只是礼貌，也包括安全与诚实</h2>
+<p>对齐数据通常同时覆盖：</p>
+<ul>
+<li><strong>有帮助</strong>：真正完成任务，而不是空话。</li>
+<li><strong>诚实</strong>：不知道就承认，不编造出处和数据。</li>
+<li><strong>无害</strong>：拒绝协助明显违法或伤害性的请求。</li>
+</ul>
+<p>这三者会冲突。过度拒绝会让模型变得难用；过度迎合会让模型讨好用户、附和错误前提。产品里的系统提示词和安全策略，是在模型对齐之外再加一层应用约束。底层要记住：对齐改的是参数里的行为倾向，不是给模型装了一套不可绕过的规则引擎。</p>
+<h2>7.7 对齐税与能力变化</h2>
+<p>后训练可能带来：</p>
+<ul>
+<li>对话更听话，格式更稳。</li>
+<li>某些开放续写多样性下降。</li>
+<li>基准分数有升有降。</li>
+<li>过度优化某类偏好后，回答变得套话化。</li>
+</ul>
+<p>所以「对齐后更安全」和「对齐后处处更强」不是同一句话。评估时要同时看任务能力、拒绝是否得当、幻觉是否下降。</p>
+<h2>7.8 工具调用和格式遵循也是后训练问题</h2>
+<p>模型能输出函数名和 JSON，通常不是因为 Transformer 内部多了一个执行器，而是因为后训练见过大量「该调用工具时就按格式写出来」的示范，有的还会用执行结果继续强化。</p>
+<p>因此：</p>
+<ul>
+<li>工具调用成功率既取决于模型，也取决于 schema 是否清楚。</li>
+<li>换一套没训练过的格式，表现可能明显下降。</li>
+<li>真正执行工具的是应用运行时，不是模型自己。</li>
+</ul>
+<h2>7.9 推理模型与测试时计算</h2>
+<p>近年一类模型会在回答前生成更长的中间推理，或在训练中强化「先想后答」。相关概念：</p>
+<ul>
+<li><strong>思维链</strong>：把中间步骤写出来，复杂题往往更稳。</li>
+<li><strong>测试时计算</strong>：推理阶段花更多 token、更多次采样或搜索，换更好结果。</li>
+<li><strong>过程监督 / 结果监督</strong>：奖励中间步骤，或只奖励最终答案。</li>
+</ul>
+<p>这并不改变「模型仍在生成 token」这一事实。它改变的是：训练和推理愿意为中间步骤支付更多计算。代价是更慢、更贵，而且中间步骤本身也可能一本正经地错。</p>
+<h2>7.10 参数高效微调：LoRA 放在哪一层理解</h2>
+<p>全量微调更新全部参数，显存和存储成本高。LoRA 一类方法冻结原权重，只训练低秩增量。它属于<strong>怎么改参数更省</strong>，并不改变 SFT / 偏好对齐这些<strong>改什么行为</strong>的问题。</p>
+<p>可以这样分层：</p>
+<ul>
+<li>全量 SFT、LoRA SFT：都是监督微调，差别在可训练参数集合。</li>
+<li>DPO、RLHF：都是偏好对齐，也可以做成全量或 LoRA。</li>
+</ul>
+<h2>7.11 和本仓库的对照</h2>
+<ul>
+<li>你调用的 chat 模型，默认已经过后训练。<code>temperature=0</code> 只能让输出更稳，不能替代对齐。</li>
+<li>Agent 的系统提示词是推理时约束；模型是否愿意遵守工具协议，很大程度来自后训练。</li>
+<li>人工审批、权限、护栏必须放在运行时。对齐降低违规概率，不能当成唯一安全边界。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>预训练学会续写分布；后训练把模型改成听指令、守格式、符合偏好。</li>
+<li>SFT 靠示范；偏好对齐靠比较。RLHF 走奖励模型加强化学习，DPO 直接用偏好对更新。</li>
+<li>对齐要同时处理有帮助、诚实、无害，并防止模型钻奖励空子。</li>
+<li>工具调用和长推理，本质上仍是生成行为，只是训练目标和推理预算不同。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>为什么基座模型直接聊天时，常常把用户问题续写成一篇文章？</li>
+<li>SFT 时为什么通常不在用户输入那段计算损失？</li>
+<li>用自己的话说明 RLHF 三阶段各自产出什么。</li>
+<li>DPO 相对经典 RLHF，省掉了哪两样东西？</li>
+<li>为什么说「模型已经对齐」不能替代工具权限和人工审批？</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-08">
+  <p class="kicker">第 8 课</p>
+  <h1>第 8 课：推理、生成与采样</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>说清自回归生成为什么必须一步一步来。</li>
+<li>理解 prefill、decode 和 KV cache 各自在做什么。</li>
+<li>掌握 greedy、temperature、top-k、top-p 如何改变输出。</li>
+<li>理解上下文窗口、停止条件和多轮对话在推理时如何落地。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>自回归循环；logits → 采样 → 拼接；KV cache；temperature / top-p；上下文窗口；EOS 与停止条件</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>prefill 与 decode 的性能差别；重复惩罚；结构化输出为何仍是受限生成</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>束搜索的全部变体、各家采样实现的数值细节</td>
+</tr>
+</tbody>
+</table>
+<h2>8.1 推理就是把训练时的预测反复用起来</h2>
+<p>参数冻结后，生成过程是：</p>
+<ol>
+<li>把当前上下文变成 token。</li>
+<li>前向计算，得到最后一个位置的 logits。</li>
+<li>把 logits 变成概率，选出下一个 token。</li>
+<li>若未结束，把新 token 接到上下文后面，回到第 2 步。</li>
+</ol>
+<p>这叫<strong>自回归生成</strong>。第 t+1 步依赖第 t 步的结果，所以天然是顺序的。训练时可以并行监督所有位置，推理时却必须等上一个 token 出来。这是生成延迟的结构性原因。</p>
+<h2>8.2 Prefill 与 Decode</h2>
+<p>一次请求通常分成两段：</p>
+<ul>
+<li><strong>Prefill（预填充）</strong>：把提示词整段送进模型，算出各层表示，并填好 KV cache。提示词越长，这一段越重。用户感觉到的「第一个字出来之前的等待」，很大一部分在这里。</li>
+<li><strong>Decode（解码）</strong>：之后每次只送进最新一个 token，利用 cache 预测下一个。每步计算量小很多，但要重复很多次。</li>
+</ul>
+<p>所以：</p>
+<ul>
+<li>长提示、短回答：更像 prefill 瓶颈。</li>
+<li>短提示、长回答：更像 decode 瓶颈。</li>
+<li>流式输出改善的是等待体验，不减少总计算。</li>
+</ul>
+<h2>8.3 KV cache：为什么不用每次重算左边</h2>
+<p>注意力里，每个位置都有自己的 Key 和 Value。生成新 token 时，左边那些位置的 K、V 并没有变。把它们存下来，新的一步只需：</p>
+<ul>
+<li>计算新位置的 Q、K、V；</li>
+<li>用新 Q 去和「缓存的旧 K + 新 K」做注意力；</li>
+<li>把新 K、V 追加进缓存。</li>
+</ul>
+<p>没有 KV cache，每生成一个 token 都要把整段上文重算一遍，成本随长度迅速恶化。有了 cache，decode 才能实用。</p>
+<p>代价是显存：</p>
+<ul>
+<li>缓存大小大致随「层数 × 序列长度 × KV 头数 × 头维度 × batch」增长。</li>
+<li>上下文越长、并发越高，KV cache 越容易成为显存瓶颈。</li>
+<li>GQA / MQA 减少 KV 头数，直接就是为了缩小这块缓存。</li>
+</ul>
+<p>第 5 课说注意力随长度平方变贵，主要体现在 prefill 和训练；decode 阶段因为有 cache，单步更接近「看一遍已有上下文」。</p>
+<h2>8.4 怎么从概率里选出一个 token</h2>
+<p>模型给出的是分布，不是唯一答案。常见策略：</p>
+<ul>
+<li><strong>Greedy</strong>：每次选概率最大的 token。稳定，但容易呆板、重复。</li>
+<li><strong>随机采样</strong>：按概率抽。多样，但可能抽到很差的尾巴。</li>
+<li><strong>Temperature</strong>：softmax 前把 logits 除以 <span class="math-inline">T</span>。<span class="math-inline">T&lt;1</span> 更尖锐，更保守；<span class="math-inline">T&gt;1</span> 更平坦，更随机。<span class="math-inline">T→0</span> 时接近 greedy。</li>
+<li><strong>Top-k</strong>：只在概率最高的 k 个候选里采样。</li>
+<li><strong>Top-p（nucleus）</strong>：按概率从高到低累加，取刚好超过 p 的最小集合再采样。</li>
+</ul>
+<p>实践中常组合使用：先调温度，再做 top-p。工具调用、抽取、分类、代码修复，通常用低温；需要多样草稿时再升温。不要同时把 temperature 和 top-p 都拧到极端，否则很难判断是谁造成了变化。</p>
+<h2>8.5 停止条件</h2>
+<p>生成不能无限继续。常见停止方式：</p>
+<ul>
+<li>生成 EOS 或模型约定的结束符。</li>
+<li>碰到停止字符串。</li>
+<li>达到 <code>max_tokens</code>。</li>
+<li>应用层检测到完整结构，例如 JSON 已经闭合。</li>
+</ul>
+<p>对话模型如果没学会正确结束，就会出现停不下来、重复角色标记、把下一轮用户的话也编出来。这既是后训练问题，也是推理时停止条件是否配对的问题。</p>
+<h2>8.6 上下文窗口是硬约束</h2>
+<p>模型能看见的 token 数有上限。超出之后，应用必须截断、摘要或检索，否则请求失败，或旧内容被丢掉。</p>
+<p>即便没超窗，长上下文也有质量问题：</p>
+<ul>
+<li>计算和 KV cache 更贵。</li>
+<li>中间部分的信息更容易被忽略，常被称作 lost in the middle。</li>
+<li>无关内容会稀释注意力，干扰关键约束。</li>
+</ul>
+<p>所以「窗口很大」不等于「把所有材料塞进去就最好」。上下文工程要解决的是：在有限且昂贵的窗口里，放下对当前决策真正有用的 token。</p>
+<h2>8.7 多轮对话在模型眼里是什么</h2>
+<p>多轮聊天并没有单独的记忆器官。应用把系统提示、历史用户消息、历史助手消息按模板拼成更长的上下文，再做一次生成。</p>
+<p>因此：</p>
+<ul>
+<li>历史越长，prefill 越贵，窗口越紧。</li>
+<li>所谓短期记忆，首先是「这些 token 还在不在」。</li>
+<li>摘要记忆、向量记忆、文件记忆，都是应用在窗口外另存信息，需要时再取回窗口。</li>
+</ul>
+<p>模型参数里的知识是训练留下的；对话里刚发生的事，若不在上下文或外部存储中，模型并不会自动记住。</p>
+<h2>8.8 结构化输出和工具调用</h2>
+<p>要求模型输出 JSON 或函数调用时，底层仍是逐 token 生成。差别在于：</p>
+<ul>
+<li>提示词和后训练提高「按格式写」的概率。</li>
+<li>有的系统用约束解码，禁止生成不合法的下一个 token。</li>
+<li>应用层再做解析和校验，失败则重试或修复。</li>
+</ul>
+<p>解析失败时，不要只怪「模型不够聪明」。先查模板、schema、停止条件和最大长度是否把结构截断了。</p>
+<h2>8.9 重复、幻觉与采样的关系</h2>
+<p>高温更容易跳出高概率套话，也更容易跳出事实轨道。低温更稳，但可能反复说同一句。重复惩罚、频率惩罚通过降低已出现 token 的分数来缓解复读。</p>
+<p>这些都是解码策略，治标不治本。事实错误的根源通常是：参数里的知识不准、上下文没给依据、或者模型在依据不足时仍选择继续生成。第 11 课再从能力边界讲。</p>
+<h2>8.10 和本仓库的对照</h2>
+<ul>
+<li>LangChain 的 <code>invoke</code> 是一次完整生成；<code>stream</code> 是把 decode 过程中的 token 逐步返回。</li>
+<li>Agent 循环每调用一次模型，都要重新为当前消息列表做 prefill 或复用前缀缓存。工具结果一写回，上下文就变长了。</li>
+<li>Claude Code / Deep Agents 的自动压缩，是在窗口和 KV 成本逼近上限时，用更短的摘要替换旧 token。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>推理是自回归循环：预测一个 token，接回去，再预测。</li>
+<li>Prefill 处理整段提示；decode 靠 KV cache 逐个生成。</li>
+<li>采样参数改变的是「如何从分布里选」，不改变模型学到的分布本身。</li>
+<li>多轮对话依赖把历史重新放进上下文；窗口是硬约束，也是质量约束。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>为什么训练可以并行算整句损失，生成却不能一次把整段答案并行写完？</li>
+<li>KV cache 存的是什么？为什么它能加速 decode？</li>
+<li>解释 temperature 升高时，分布和输出风格通常怎样变化。</li>
+<li>一个请求提示词 20K token、只生成 50 token，和一个请求提示词 200 token、生成 2K token，瓶颈分别更可能在哪一段？</li>
+<li>为什么说「模型记住了上一轮对话」首先是应用把历史重新发给了它？</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-09">
+  <p class="kicker">第 9 课</p>
+  <h1>第 9 课：推理加速与服务</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>分清训练优化和推理优化各自关心什么。</li>
+<li>理解 FlashAttention、量化、批处理、分页 KV 在省什么。</li>
+<li>能用延迟、吞吐、显存三类指标讨论一个模型服务。</li>
+<li>知道投机解码、前缀缓存这些手段的适用前提。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>推理瓶颈在显存带宽和 KV cache；量化的收益与代价；连续批处理；TTFT / TPOT / 吞吐</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>FlashAttention 的 IO 直觉；PagedAttention；前缀缓存；投机解码</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>具体内核实现、各推理引擎的全部配置项</td>
+</tr>
+</tbody>
+</table>
+<h2>9.1 推理优化的目标函数变了</h2>
+<p>训练关心：尽快把损失降下去，同时放得下反向传播。推理关心：</p>
+<ul>
+<li><strong>延迟</strong>：用户等多久看到第一个 token、整段答案多久结束。</li>
+<li><strong>吞吐</strong>：单位时间能服务多少 token 或多少请求。</li>
+<li><strong>成本</strong>：同样硬件上能跑多大模型、多长上下文、多少并发。</li>
+<li><strong>质量</strong>：加速和压缩之后，答案是否明显变差。</li>
+</ul>
+<p>很多推理优化并不改模型数学定义，只改实现、精度和调度。也有一些会改近似程度，例如低比特量化，必须同时看质量。</p>
+<h2>9.2 为什么 decode 常常卡在「搬数据」</h2>
+<p>生成阶段每一步都要读取大量权重和 KV cache。GPU 算力很强，但把数据从显存搬到计算单元并不免费。decode 时 batch 往往不够大，计算单元吃不饱，瓶颈经常落在内存带宽。</p>
+<p>这解释了几类优化为什么有效：</p>
+<ul>
+<li>权重量化：权重变小，搬运更少。</li>
+<li>KV 量化或更紧凑的 KV 布局：缓存更省。</li>
+<li>更大的有效 batch：提高硬件利用率。</li>
+<li>更好的注意力内核：减少中间结果反复读写显存。</li>
+</ul>
+<h2>9.3 FlashAttention：少把中间矩阵写回显存</h2>
+<p>标准注意力实现容易产生很大的 <span class="math-inline">n×n</span> 中间结果，并多次读写显存。FlashAttention 一类方法通过分块计算和在线 softmax，在保持数学结果等价或足够接近的前提下，减少显存读写。</p>
+<p>要记住的边界：</p>
+<ul>
+<li>它加速并节省注意力的实现开销。</li>
+<li>它不把注意力的平方复杂度从根上取消。</li>
+<li>长序列仍然更贵，只是同样长度下跑得更有效。</li>
+</ul>
+<p>训练和推理都能从这类内核受益。读到「支持 FlashAttention」时，应理解成实现优化，而不是换了一种模型。</p>
+<h2>9.4 量化：用更少比特存放权重和激活</h2>
+<p>常见说法：</p>
+<ul>
+<li><strong>FP16 / BF16</strong>：训练和推理都常见的半精度。</li>
+<li><strong>INT8 / INT4</strong>：用更低比特近似权重，显著降低显存和带宽压力。</li>
+<li><strong>GPTQ、AWQ、GGUF</strong> 等：不同的量化算法或权重格式，目标都是在可接受质量损失下压缩模型。</li>
+</ul>
+<p>量化后通常：</p>
+<ul>
+<li>同样硬件能跑更大模型，或留下更多显存给 KV cache。</li>
+<li>吞吐和延迟可能改善。</li>
+<li>精度过低时，推理、代码、长上下文稳定性可能先坏。</li>
+</ul>
+<p>所以量化是质量、速度、显存的折中。选型时要用自己的任务测，而不是只看「能不能加载成功」。</p>
+<h2>9.5 批处理：吞吐从哪里来</h2>
+<p>单请求 decode 很难喂饱 GPU。把多个请求的同一步计算拼在一起，可以提高利用率。</p>
+<p>早期静态 batch 要等一批请求都结束。实际服务里请求长短不一，于是出现<strong>连续批处理</strong>（continuous batching / in-flight batching）：某个请求一结束，立刻插入新请求，不必等整批对齐。</p>
+<p>这对吞吐很重要，但也可能影响单个请求的延迟。服务系统要在「大家一起更快」和「当前用户更快」之间做调度。</p>
+<h2>9.6 PagedAttention：把 KV cache 管成虚拟内存</h2>
+<p>KV cache 长度事先不确定，请求又不断进出。如果按最大长度给每个请求预留连续显存，浪费会很大，也容易碎片化。</p>
+<p>PagedAttention 的直觉类似操作系统分页：把 KV 切成固定大小的块，按需分配，逻辑上连续、物理上可以不连续。这样同样显存能容纳更多并发，也更适合连续批处理。vLLM 让这个名字变得广为人知。</p>
+<p>对学习者来说，重点不是 API，而是：推理服务的核心资源之一是 KV cache 的分配效率。</p>
+<h2>9.7 前缀缓存</h2>
+<p>很多请求共享同一段前缀，例如相同的系统提示词、相同的长文档、相同的工具说明。若把这段前缀的 KV 存下来，后续请求可以少做一部分 prefill。</p>
+<p>Agent 和编码助手特别适合这类优化，因为系统提示、仓库说明、工具定义经常重复。它不减少「新问题本身」的计算，但能明显降低重复前缀的成本。</p>
+<h2>9.8 投机解码</h2>
+<p>大模型一步步生成较慢。投机解码让一个更小、更快的草稿模型先提出若干 token，再由大模型并行验证。若草稿经常被接受，就能减少大模型的逐步 decode 次数。</p>
+<p>前提是：</p>
+<ul>
+<li>草稿模型足够快，且和目标模型分布接近。</li>
+<li>验证带来的额外计算，小于省下的逐步生成成本。</li>
+</ul>
+<p>它属于用额外模型或额外计算换延迟，不是免费午餐。</p>
+<h2>9.9 服务指标怎么读</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>主要受什么影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TTFT</td>
+<td>到第一个 token 的时间</td>
+<td>排队、prefill、提示词长度</td>
+</tr>
+<tr>
+<td>TPOT / ITL</td>
+<td>后续每个 token 的时间</td>
+<td>decode 速度、batch、硬件带宽</td>
+</tr>
+<tr>
+<td>端到端延迟</td>
+<td>整段回答完成时间</td>
+<td>TTFT + 生成长度 × 每 token 时间</td>
+</tr>
+<tr>
+<td>吞吐</td>
+<td>每秒 token 或每秒请求</td>
+<td>batch、量化、并行、调度</td>
+</tr>
+<tr>
+<td>显存占用</td>
+<td>权重 + KV cache + 运行时开销</td>
+<td>模型大小、精度、上下文、并发</td>
+</tr>
+</tbody>
+</table>
+<p>只报「每秒多少 token」而不说输入输出长度、并发和精度，参考价值有限。评估服务时，至少固定：模型、精度、提示词长度、生成长度、并发。</p>
+<h2>9.10 部署形态</h2>
+<ul>
+<li><strong>本地单卡 / 消费级显卡</strong>：优先考虑量化、上下文长度和 KV 占用。</li>
+<li><strong>专用推理引擎</strong>：vLLM、TensorRT-LLM、SGLang 等，重点在批处理、内核和缓存管理。</li>
+<li><strong>云 API</strong>：你通常看不到内部调度，但仍受上下文长度、速率限制、价格和延迟影响。</li>
+</ul>
+<p>无论哪种形态，应用层都该做：限制 <code>max_tokens</code>、控制提示词长度、对超时和重试有策略、区分「模型慢」和「工具慢」。</p>
+<h2>9.11 和本仓库的对照</h2>
+<ul>
+<li>Agent 多步循环会把一次用户任务放大成多次模型调用。服务侧的 TTFT 和前缀缓存，会直接变成任务总时长。</li>
+<li>RAG 如果每次塞入很长片段，prefill 和 KV 都会上升。检索质量不够时，先减少无关片段，往往比盲目换更大窗口更有效。</li>
+<li>面试里讲「模型服务」，至少要能分开说：权重怎么放、KV 怎么管、请求怎么批、延迟和吞吐如何权衡。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>推理优化围绕延迟、吞吐、显存和质量展开。</li>
+<li>decode 常常受内存带宽限制；量化、批处理和更好的内核都在缓解这件事。</li>
+<li>FlashAttention 优化注意力实现；PagedAttention 优化 KV 分配；连续批处理优化请求调度。</li>
+<li>看服务能力时，同时看 TTFT、每 token 延迟、吞吐和上下文长度。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>为什么说 decode 阶段「算得动，但数据搬得慢」？</li>
+<li>FlashAttention 有没有把注意力变成线性复杂度？它真正减少的是什么？</li>
+<li>INT4 量化可能带来哪三类变化：显存、速度、质量？</li>
+<li>连续批处理和静态 batch 相比，解决了什么浪费？</li>
+<li>两个系统都宣称吞吐很高，你至少要追问哪四个测试条件？</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-10">
+  <p class="kicker">第 10 课</p>
+  <h1>第 10 课：现代架构变体</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>在第 5 课骨架上，认识当前 LLM 最常见的结构改动。</li>
+<li>理解 GQA / MQA、RoPE 扩展、滑动窗口、MoE 分别在优化什么。</li>
+<li>知道长上下文能力不只取决于窗口数字。</li>
+<li>对多模态模型建立「非文本如何进入同一套生成框架」的入口认识。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>现代 decoder-only 的常见积木；GQA 为何服务推理；MoE 的稀疏激活直觉；长上下文的训练与位置问题</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>滑动窗口注意力；MLA；YaRN / NTK 一类长度外推；多模态投影</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>各家技术报告里的全部超参和未公开细节</td>
+</tr>
+</tbody>
+</table>
+<h2>10.1 先记住：变体大多仍是 Transformer</h2>
+<p>近年模型名字很多，但主干通常仍是：</p>
+<ul>
+<li>decoder-only</li>
+<li>因果自注意力</li>
+<li>残差 + RMSNorm</li>
+<li>FFN 或 SwiGLU</li>
+<li>RoPE 一类位置编码</li>
+</ul>
+<p>真正拉开差别的，常常是：注意力的 KV 怎么共享、FFN 是否改成专家、上下文怎么加长、训练和对齐数据怎么配。先把第 5 课骨架站稳，再看变体，才不会被名词淹没。</p>
+<h2>10.2 归一化、激活和 FFN 的常见替换</h2>
+<p>相对原始 Transformer，现代 LLM 常见改动包括：</p>
+<ul>
+<li><strong>Pre-Norm + RMSNorm</strong>：训练更稳，计算更省。</li>
+<li><strong>SwiGLU / GeGLU</strong>：FFN 使用门控，效果通常好于简单 ReLU / GELU 两层结构。</li>
+<li><strong>无 bias 或少量 bias</strong>：部分实现去掉线性层偏置，影响通常小于主干宽度和数据。</li>
+</ul>
+<p>这些改动解释了「为什么开源实现看起来和 2017 年论文不完全一样」，但信息流仍是：注意力通信，FFN 变换。</p>
+<h2>10.3 MQA 与 GQA：为 KV cache 减负</h2>
+<p>标准多头注意力里，每个头都有自己的 Q、K、V。推理时每个头都要缓存 K 和 V。</p>
+<ul>
+<li><strong>MQA（Multi-Query Attention）</strong>：多个 Q 头共享一组 K/V。缓存大幅下降，质量可能受损。</li>
+<li><strong>GQA（Grouped-Query Attention）</strong>：把 Q 头分组，每组共享一组 K/V。它是 MHA 和 MQA 的折中，当前很多模型采用。</li>
+</ul>
+<p>GQA 几乎不改变「注意力在混合信息」这一原理，但显著影响推理显存和带宽。看配置时，除了 <code>num_attention_heads</code>，还要看 <code>num_key_value_heads</code>。后者更小，通常就是 GQA 或 MQA。</p>
+<h2>10.4 位置编码与长上下文</h2>
+<p>RoPE 通过旋转 Q/K 注入相对位置。模型在某个长度上训练后，直接外推到更长序列，往往不稳定。常见补救包括：</p>
+<ul>
+<li>提高或调整 RoPE 的频率基数。</li>
+<li>位置插值、NTK-aware scaling、YaRN 等扩展方法。</li>
+<li>在更长序列上继续训练，让模型真正见过长距离依赖。</li>
+</ul>
+<p>关键认识：<strong>配置里写着 128K，不等于 128K 内任意位置都同样可靠。</strong> 长上下文能力取决于位置方案、训练长度、数据是否包含真正需要远程信息的任务，以及推理时的显存是否撑得住。</p>
+<h2>10.5 滑动窗口与稀疏注意力</h2>
+<p>全量注意力让每个位置看全部历史，质量好，成本高。滑动窗口注意力让每个位置主要看附近一段，复杂度随长度更接近线性。远处信息要靠多层传递，或再配合少量全局 token。</p>
+<p>这类方法适合局部依赖强的文本，但对「必须精确回看很远处某一句」的任务，窗口太小会丢信息。它是质量和成本的结构折中，不是免费把窗口变成无限。</p>
+<h2>10.6 MoE：参数变多，每次只激活一部分</h2>
+<p>MoE（Mixture of Experts）把原来的稠密 FFN 换成多个专家网络，再加一个路由器。每个 token 只被送到少数专家，例如 2 个。</p>
+<p>结果是：</p>
+<ul>
+<li><strong>总参数量</strong>可以很大，容量更高。</li>
+<li><strong>每个 token 的实际计算量</strong>只对应被激活的专家，推理和训练的 FLOPs 不一定随总参数同比上升。</li>
+<li>新问题变成：路由是否均衡、专家是否坍塌、通信是否昂贵、实现是否复杂。</li>
+</ul>
+<p>所以比较 MoE 模型时，要同时看总参数和激活参数。只报总参数，会高估它每一步的计算；只报激活参数，又会低估存储和显存需求。</p>
+<h2>10.7 MLA 一类 KV 压缩</h2>
+<p>有的模型进一步压缩注意力的 KV 表示，例如把 K/V 投影到更低维的潜变量再缓存，需要时再恢复。DeepSeek 的 MLA（Multi-head Latent Attention）属于这一方向。</p>
+<p>理解它时抓住目的即可：在尽量保住注意力质量的同时，减少 KV cache 的显存和带宽。它和 GQA 一样，首先是推理效率设计，其次才是结构细节。</p>
+<h2>10.8 多模态入口：图像如何变成 token</h2>
+<p>视觉语言模型通常不会推翻语言模型主干，而是增加一条入口：</p>
+<ol>
+<li>视觉编码器把图像切成 patch，变成向量序列。</li>
+<li>投影层把这些向量映射到语言模型的隐藏空间。</li>
+<li>图像 token 与文本 token 一起进入 decoder，继续做因果生成。</li>
+</ol>
+<p>因此多模态模型仍然受上下文窗口、KV cache、采样策略约束。图像会占用大量 token 预算。OCR、图表、细粒度定位是否可靠，取决于视觉编码、对齐训练和数据，而不是「接了一张图就自动看懂」。</p>
+<p>音频、视频同理：先变成模型能消费的序列表示，再进入同一套生成框架。</p>
+<h2>10.9 怎么读一份模型配置或技术报告</h2>
+<p>建议按这个顺序：</p>
+<ol>
+<li>结构：层数、隐藏维度、头数、KV 头数、是否 MoE。</li>
+<li>位置与长度：RoPE 设置、训练长度、标称窗口。</li>
+<li>词表与模板：<code>vocab_size</code>、特殊 token、chat template。</li>
+<li>训练：大概的数据规模、是否长上下文继续训练。</li>
+<li>后训练：是否 instruct、是否强调推理、是否支持工具。</li>
+<li>推理：推荐精度、是否提供量化权重。</li>
+</ol>
+<p>先回答「它相对标准 decoder-only 改了哪几处」，再看分数。否则很容易把营销窗口和真实能力混为一谈。</p>
+<h2>10.10 和本仓库的对照</h2>
+<ul>
+<li>选 Agent 用的模型时，工具调用稳定性、长上下文质量和价格，往往比「是不是最新结构名词」更重要。</li>
+<li>本地部署时，GQA、量化、KV 头数会直接决定你能开多长窗口、多少并发。</li>
+<li>多模态 Agent 读截图或 PDF 时，要给图像 token 留预算，否则文本工具说明会被挤掉。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>现代 LLM 大多仍是 decoder-only Transformer，变体集中在效率、长度和容量。</li>
+<li>GQA / MQA / MLA 主要减轻 KV cache；MoE 用稀疏激活扩大总容量。</li>
+<li>长上下文是位置、训练和推理资源的共同结果，不只是一个窗口数字。</li>
+<li>多模态通常是把其他模态投影成 token，再交给同一套生成主干。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>打开一个开源模型配置，找出 <code>num_attention_heads</code> 和 <code>num_key_value_heads</code>。若后者更小，说明它用了什么？</li>
+<li>为什么 MoE 必须同时报告总参数和激活参数？</li>
+<li>滑动窗口注意力省了什么，又可能丢掉什么？</li>
+<li>为什么「支持 128K 上下文」还需要继续追问训练长度和评测方式？</li>
+<li>图像进入 LLM 后，为什么也会挤占上下文窗口？</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-11">
+  <p class="kicker">第 11 课</p>
+  <h1>第 11 课：能力边界与可解释性</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>把上下文学习、幻觉、工具调用还原到底层机制。</li>
+<li>知道常见评测能说明什么、不能说明什么。</li>
+<li>建立对可解释性的合理预期：能看到什么，还不能声称什么。</li>
+<li>学会判断一个问题该改提示词、检索、工具，还是已经碰到模型边界。</li>
+</ul>
+<h2>知识点分层</h2>
+<table>
+<thead>
+<tr>
+<th>深度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必须掌握</td>
+<td>上下文学习；幻觉成因；评测污染与指标边界；工具调用仍是生成；应用层对策的优先级</td>
+</tr>
+<tr>
+<td>建议掌握</td>
+<td>涌现能力争论；lost in the middle；探测与注意力可视化的局限</td>
+</tr>
+<tr>
+<td>了解即可</td>
+<td>回路分析、稀疏自编码器等前沿可解释性细节</td>
+</tr>
+</tbody>
+</table>
+<h2>11.1 上下文学习：不改参数，也能「临时会」</h2>
+<p>给模型几个输入输出例子，它常常能照着做新题，而不更新权重。这叫 <strong>in-context learning（上下文学习）</strong>。</p>
+<p>底层上，例子只是更多上文。模型在预训练和后训练中见过大量「前文示范、后文续写」的模式，于是能在当前窗口里模仿格式和任务。它不是在推理时偷偷做了一次梯度下降那么简单；更准确的说法是：当前 Transformer 能利用上下文中的示范，临时调整生成分布。</p>
+<p>这对应用很重要：</p>
+<ul>
+<li>few-shot 示例是在改上下文，不是微调。</li>
+<li>示例质量、顺序、格式都会影响结果。</li>
+<li>窗口不够时，示例本身就会挤掉任务材料。</li>
+</ul>
+<h2>11.2 幻觉：为什么流畅不等于真实</h2>
+<p>幻觉指输出看起来通顺，但与事实、给定材料或可执行结果不符。从底层看，原因很直接：</p>
+<ul>
+<li>训练目标是提高下一个 token 的似然，不是查询真理数据库。</li>
+<li>参数里的知识不完整、过时或互相冲突。</li>
+<li>上下文不足时，模型仍会按分布继续生成。</li>
+<li>对齐能降低胡编倾向，但不能从机制上消灭它。</li>
+<li>采样和提示方式会放大或抑制这种倾向。</li>
+</ul>
+<p>所以应用上要按优先级处理：</p>
+<ol>
+<li>能检索或查工具的事实，不要只靠模型记忆。</li>
+<li>要求依据材料回答，没有依据就承认不知道。</li>
+<li>关键输出做校验：引用、规则、执行结果、人工抽检。</li>
+<li>高风险动作不要只凭一段生成文本直接落地。</li>
+</ol>
+<p>不要把目标设成「彻底消灭幻觉」。更可操作的目标是：让错误可发现、可拦截、影响可控。</p>
+<h2>11.3 知识截止日期与「它到底知不知道」</h2>
+<p>参数知识受训练数据时间范围限制。截止日期之后的事实，基座模型通常不知道，除非：</p>
+<ul>
+<li>你把新材料放进上下文；</li>
+<li>你让它调用搜索或数据库；</li>
+<li>你做了继续训练或微调。</li>
+</ul>
+<p>即便是截止日期之前的事实，模型也可能记错。高频、反复出现、表述稳定的知识更可靠；冷门细节、精确数字、小众出处更容易错。问模型「你确定吗」并不能自动变成可靠的置信度估计。</p>
+<h2>11.4 评测：分数是探针，不是全貌</h2>
+<p>常见评测大致分几类：</p>
+<ul>
+<li><strong>知识与学科</strong>：如 MMLU 一类选择题。</li>
+<li><strong>数学与推理</strong>：如 GSM8K、更难的竞赛题。</li>
+<li><strong>代码</strong>：如 HumanEval，看能否通过测试。</li>
+<li><strong>对话偏好</strong>：如人类或模型投票的竞技场。</li>
+<li><strong>长上下文</strong>：大海捞针、多跳阅读等。</li>
+<li><strong>安全与拒绝</strong>：有害请求是否被正确处理。</li>
+</ul>
+<p>读分数时至少问：</p>
+<ol>
+<li>测的是基座还是对话模型？</li>
+<li>是否允许思维链、工具、多次采样？</li>
+<li>题目是否可能被训练污染？</li>
+<li>提示词和评分规则是否一致？</li>
+<li>这项能力和你的真实任务是否同类？</li>
+</ol>
+<p>选择题高分，不代表开放生成可靠；代码题通过，不代表大型仓库改造稳定；竞技场排名高，也不代表你的垂直业务一定更好。</p>
+<h2>11.5 涌现是不是「突然开窍」</h2>
+<p>有人观察到，某些能力在模型变大后突然出现。后续研究也指出：这有时和指标选择有关。若指标是不连续的「全对才算对」，曲线会显得跳跃；换成连续指标，变化可能更平滑。</p>
+<p>对学习者更有用的态度是：</p>
+<ul>
+<li>规模扩大确实会带来新的可用能力。</li>
+<li>不要把「涌现」理解成内部突然装进了一个全新器官。</li>
+<li>能力是否可用，还取决于提示、后训练、解码和评测方式。</li>
+</ul>
+<h2>11.6 工具调用、RAG、Agent 分别补哪块短板</h2>
+<table>
+<thead>
+<tr>
+<th>短板</th>
+<th>更对口的办法</th>
+<th>底层原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不知道最新或私有事实</td>
+<td>RAG / 搜索 / 数据库</td>
+<td>参数知识有截止日期，且不是可靠数据库</td>
+</tr>
+<tr>
+<td>不会执行、不能改外部世界</td>
+<td>工具调用</td>
+<td>模型只生成 token，执行在运行时</td>
+</tr>
+<tr>
+<td>步骤多、中间结果大</td>
+<td>Agent 循环、工作流、外部记忆</td>
+<td>单次生成难以稳定完成长任务，窗口也有限</td>
+</tr>
+<tr>
+<td>格式必须严格</td>
+<td>约束解码、校验、重试</td>
+<td>生成本质是概率性的</td>
+</tr>
+<tr>
+<td>高风险动作</td>
+<td>权限、审批、审计</td>
+<td>对齐降低概率，但不提供硬保证</td>
+</tr>
+</tbody>
+</table>
+<p>这些办法都没有改掉下一词预测，只是把模型放进更合适的系统里。</p>
+<h2>11.7 可解释性：现在能做什么</h2>
+<p>可解释性研究试图回答：模型内部怎样表示和计算。常见层次：</p>
+<ul>
+<li><strong>看输入输出</strong>：最实用，也是工程上首先该做的。</li>
+<li><strong>注意力可视化</strong>：能看到某些权重，但不能直接等同于「理由」。注意力是混合信息的机制，不是完整因果解释。</li>
+<li><strong>探测（probing）</strong>：用一个小分类器检查某层表示里是否含有某种信息。能说明「信息在」，不等于「模型按人类方式使用了它」。</li>
+<li><strong>干预与回路分析</strong>：改某些内部激活，观察输出如何变，试图找出因果路径。</li>
+<li><strong>稀疏特征 / 字典学习</strong>：试图把纠缠的表示拆成更可描述的特征。</li>
+</ul>
+<p>合理预期是：可解释性正在提供越来越多局部证据，但还不能把大模型变成逐步可审计的规则程序。生产系统仍要靠测试、监控、权限和人工复核。</p>
+<h2>11.8 什么时候该怀疑是模型边界</h2>
+<p>出现下面情况时，先不要只改提示词：</p>
+<ul>
+<li>精确大数运算反复出错：可能与数字切分和训练目标有关，应改用计算器工具。</li>
+<li>必须引用私有文档却总在编：应上检索，并检查片段是否真的进了上下文。</li>
+<li>超长材料中段信息总丢：应切分、检索或摘要，而不是继续堆原文。</li>
+<li>工具格式偶发损坏：检查模板、schema、最大长度，必要时换更擅长工具调用的模型。</li>
+<li>同一提示时好时坏：先固定温度和种子策略，再区分采样波动和能力不足。</li>
+</ul>
+<p>提示词能显著改善「任务说明不清」；它很难补上「窗口里根本没有的事实」和「模型从未稳定学会的技能」。</p>
+<h2>11.9 和本仓库的对照</h2>
+<ul>
+<li><code>面试整理/04</code> 要求能讲幻觉和应用层对策；本课要求你能补上「似然目标 + 无内置数据库」。</li>
+<li>RAG、GraphRAG、LightRAG 解决的是「把依据送进上下文」；模型仍要用注意力去读这些依据。</li>
+<li>Agent 外壳能加工具、记忆和审批，但不能让一个不会稳定遵循协议的模型突然变得绝对可靠。</li>
+</ul>
+<h2>小结</h2>
+<ul>
+<li>上下文学习是利用窗口里的示范临时改变生成，不是当场改参数。</li>
+<li>幻觉来自训练目标和知识表示方式，应用上要靠依据、工具和校验来约束。</li>
+<li>评测分数必须连同设置、污染和任务匹配一起读。</li>
+<li>可解释性有助于提出假设，目前还不能替代系统级的验证与控制。</li>
+<li>先判断问题属于上下文、工具、检索还是模型能力，再决定改哪一层。</li>
+</ul>
+<h2>小练习</h2>
+<ol>
+<li>为什么 few-shot 示例变了，模型行为会变，但权重没有变？</li>
+<li>用训练目标解释：为什么模型在不知道时仍可能给出流畅答案？</li>
+<li>列出阅读一份排行榜时至少要追问的三个问题。</li>
+<li>举一个不该只靠改提示词、而该改用工具或检索的例子。</li>
+<li>为什么注意力热力图不能直接当成模型的完整理由？</li>
+</ol>
+</section>
+
+<section class="chapter" id="lesson-12">
+  <p class="kicker">第 12 课</p>
+  <h1>第 12 课：练习与检查清单</h1>
+  <h2>本课目标</h2>
+<ul>
+<li>用综合练习把前面的知识点串起来。</li>
+<li>用口述题检查自己能否讲清机制，而不是只记住名词。</li>
+<li>用检查清单确认：哪些已经掌握，哪些要回对应课重读。</li>
+</ul>
+<h2>12.1 综合练习</h2>
+<h3>练习 A：手推一次最小注意力</h3>
+<p>目标：巩固第 5 课。</p>
+<p>设只有 2 个位置、单头、<span class="math-inline">d<sub>k</sub>=2</span>。自己指定两组简单的 Q、K、V 数字，完成：</p>
+<ol>
+<li>计算 <span class="math-inline">QK<sup>⊤</sup></span>。</li>
+<li>除以 <span class="math-inline"><span class="sqrt"><span class="sqrt-mark">√</span><span class="sqrt-body">d<sub>k</sub></span></span></span>。</li>
+<li>对第二个位置做因果掩码，说明哪个分数要被屏蔽。</li>
+<li>做 softmax，再乘 V。</li>
+<li>用三句话解释：第二个位置的新向量从哪里来。</li>
+</ol>
+<p>期望：你能不看讲义写出计算顺序，并指出掩码发生在 softmax 之前。</p>
+<h3>练习 B：把一句中文走完整条链路</h3>
+<p>目标：串起第 4、5、8 课。</p>
+<p>任选一句不超过 20 字的话，按顺序写出：</p>
+<ol>
+<li>它可能被 tokenizer 切成什么样的片段。不必真的跑模型，但要承认切分不一定按词。</li>
+<li>每个 id 如何变成向量，为什么还要加位置信息。</li>
+<li>经过多层 Transformer 后，最后一个位置如何得到词表 logits。</li>
+<li>若 temperature = 0，下一步通常怎样选 token。</li>
+<li>新 token 接回去之后，KV cache 里多了什么。</li>
+</ol>
+<p>期望：链路完整，不把「模型理解了句子」说成跳过这些步骤的魔法。</p>
+<h3>练习 C：读一份真实配置</h3>
+<p>目标：把第 5、8、10 课落到数字上。</p>
+<p>找一个开源模型的 <code>config.json</code> 或技术报告，填写：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>它决定什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hidden_size</code></td>
+<td></td>
+<td>向量宽度</td>
+</tr>
+<tr>
+<td><code>num_hidden_layers</code></td>
+<td></td>
+<td>深度</td>
+</tr>
+<tr>
+<td><code>num_attention_heads</code></td>
+<td></td>
+<td>查询头数</td>
+</tr>
+<tr>
+<td><code>num_key_value_heads</code></td>
+<td></td>
+<td>KV 是否共享</td>
+</tr>
+<tr>
+<td><code>vocab_size</code></td>
+<td></td>
+<td>词表和输出宽度</td>
+</tr>
+<tr>
+<td>标称上下文长度</td>
+<td></td>
+<td>窗口上限</td>
+</tr>
+</tbody>
+</table>
+<p>再回答：它是 MHA、GQA 还是 MQA？若上下文开到标称上限，推理时哪一块显存会先紧张？</p>
+<h3>练习 D：判断问题出在哪一层</h3>
+<p>目标：巩固第 7、8、11 课。</p>
+<p>对下面每个现象，判断更可能该查：tokenizer / 模板、预训练知识、后训练、采样参数、上下文窗口、应用层检索或工具。可以多选，但要写一句理由。</p>
+<ol>
+<li>换了 chat 模型后，输出里反复出现角色标记。</li>
+<li>问昨天发布的版本号，模型答得很自信但错了。</li>
+<li>同一提示，temperature 从 0 调到 1.2 后答案开始发散。</li>
+<li>长 PDF 全部塞进窗口后，中间章节的条款总被忽略。</li>
+<li>要求输出 JSON，偶发少一个括号。</li>
+<li>基座模型不回答问题，只顺着往下写。</li>
+</ol>
+<h3>练习 E：给 Agent 场景做一次原理口述</h3>
+<p>目标：把本教程接到本仓库其他模块。</p>
+<p>用 2 分钟讲清：</p>
+<ol>
+<li>Agent 把工具结果写回消息后，模型内部发生了什么。</li>
+<li>为什么工具执行必须由运行时完成。</li>
+<li>为什么历史太长时，压缩或检索比「换一句更严厉的提示词」更根本。</li>
+</ol>
+<p>期望：能同时用上「自回归」「上下文窗口」「KV cache / 成本」「模型不执行代码」这几个点。</p>
+<h2>12.2 口述验收题</h2>
+<p>合上文档，尽量用自己的话回答。每题先给一句结论，再补机制。</p>
+<ol>
+<li>LLM 的训练目标是什么？它为什么会幻觉？</li>
+<li>交叉熵在惩罚什么？困惑度低说明什么、不说明什么？</li>
+<li>为什么深层网络需要残差和归一化？</li>
+<li>RNN 的两个主要困难是什么？自注意力如何回应它们？</li>
+<li>BPE 词表是怎样得到的？为什么中文 token 数不等于汉字数？</li>
+<li>写出注意力公式，并解释除以 <span class="math-inline"><span class="sqrt"><span class="sqrt-mark">√</span><span class="sqrt-body">d<sub>k</sub></span></span></span> 和因果掩码。</li>
+<li>一层 Transformer 里，注意力和 FFN 如何分工？</li>
+<li>预训练模型和指令模型差在哪？SFT 和 DPO 各用什么数据？</li>
+<li>Prefill 和 decode 有何不同？KV cache 为什么必要？</li>
+<li>GQA 减少的是什么开销？MoE 的总参数和激活参数为什么要分开看？</li>
+<li>FlashAttention 和 PagedAttention 分别优化哪一层问题？</li>
+<li>为什么说 RAG 和工具调用没有改变模型的基本生成方式？</li>
+</ol>
+<h2>12.3 自检清单</h2>
+<p>做到「能讲清」再勾选。勾不上的，回到右侧课时。</p>
+<h3>底座</h3>
+<ul>
+<li>☐ 能说明向量、矩阵乘、点积在模型里干什么。（01、02）</li>
+<li>☐ 能说明 softmax、交叉熵、梯度下降的关系。（02）</li>
+<li>☐ 能用前向、损失、反向、更新四步描述训练。（02）</li>
+</ul>
+<h3>表示与结构</h3>
+<ul>
+<li>☐ 能说明文本如何变成 id、向量和带位置的序列。（04）</li>
+<li>☐ 能解释特殊 token 和 chat template 用错会怎样。（04、07）</li>
+<li>☐ 能手推缩放点积注意力，并讲清 Q/K/V。（05）</li>
+<li>☐ 能画出 decoder-only 一层的数据流。（05）</li>
+<li>☐ 能区分 encoder-only、encoder-decoder、decoder-only。（05）</li>
+</ul>
+<h3>训练与对齐</h3>
+<ul>
+<li>☐ 能说明预训练数据质量为什么能决定上限。（06）</li>
+<li>☐ 能用自己的话讲缩放定律和「参数要与数据匹配」。（06）</li>
+<li>☐ 能分清预训练、SFT、偏好对齐。（06、07）</li>
+<li>☐ 能说明工具调用能力为什么依赖后训练和模板。（07）</li>
+</ul>
+<h3>推理与系统</h3>
+<ul>
+<li>☐ 能描述自回归循环和停止条件。（08）</li>
+<li>☐ 能解释 temperature、top-k、top-p。（08）</li>
+<li>☐ 能说明 KV cache 存什么、为什么随长度和并发增长。（08、09）</li>
+<li>☐ 能区分 TTFT、每 token 延迟和吞吐。（09）</li>
+<li>☐ 能量化、批处理、前缀缓存各自省什么。（09）</li>
+</ul>
+<h3>边界</h3>
+<ul>
+<li>☐ 能把幻觉、截止日期、长上下文丢失还原到机制。（11）</li>
+<li>☐ 能判断一个问题该改提示词、检索、工具还是模型。（11）</li>
+<li>☐ 能说明注意力可视化为什么不是完整解释。（11）</li>
+<li>☐ 能读一份模型配置，指出头数、KV 头数、窗口和词表。（10、12）</li>
+</ul>
+<h2>12.4 建议的第二遍学习</h2>
+<p>第一遍以「能口述」为准。第二遍建议做三件实事：</p>
+<ol>
+<li>用任意 tokenizer 实际切开 10 句中英混合文本和一小段代码，观察切分。</li>
+<li>本地或笔记本上跑通一个小模型的一次生成，打印 token 数、首 token 延迟和总时长。</li>
+<li>选一篇技术报告，只读结构、数据、后训练、推理四节，把名词填回本教程的地图。</li>
+</ol>
+<p>仍然不必一上来训练大模型。能把现象还原到机制，就已经达到本教程的目标。</p>
+<h2>12.5 和本仓库后续阅读的衔接</h2>
+<p>完成本教程后，建议按这个顺序回到应用层：</p>
+<ol>
+<li><code>langchain_project/</code>：看模型如何被调用、如何加工具和 RAG。</li>
+<li><code>mcp_tutorial/</code> 与 <code>agent_skill_tutorial/</code>：看外部能力和操作说明如何进入上下文。</li>
+<li><code>deepagents_tutorial/</code> 与 <code>claude_code_tutorial/</code>：看长任务外壳如何管理窗口、记忆和权限。</li>
+<li><code>面试整理/04_LLM_Prompt_FunctionCalling.md</code>：把本教程的机制收成口述答案。</li>
+</ol>
+<h2>小结</h2>
+<ul>
+<li>综合练习分别验收手推、链路、配置、分层判断和 Agent 口述。</li>
+<li>检查清单按底座、结构、训练、推理、边界排列，方便定位回炉课时。</li>
+<li>第二遍用真实 tokenizer、小模型生成和一份技术报告，把名词落成观察。</li>
+</ul>
+<h2>参考答案要点</h2>
+<p>练习 D 的判断方向如下，理由用自己的话补全即可：</p>
+<ol>
+<li>模板 / 特殊 token / 后训练是否匹配。</li>
+<li>知识截止日期或参数知识不可靠，应检索或搜索。</li>
+<li>采样参数改变了解码分布。</li>
+<li>长上下文质量问题，加上窗口内无关内容过多。</li>
+<li>概率生成导致的格式失败，需校验、约束或重试。</li>
+<li>基座模型仍按预训练目标续写，缺少指令后训练。</li>
+</ol>
+</section>
+
+</body>
+</html>
